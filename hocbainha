@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HoaNgữ Công Sở — Nâng cấp HSK 3-4</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            coral: {
+              50: '#FDF4F2',
+              100: '#FCE6E1',
+              200: '#F9CFC6',
+              300: '#F3AE9F',
+              400: '#E8826D',
+              500: '#D95D48',
+              600: '#C24632',
+              700: '#A23726',
+            },
+            cream: {
+              50: '#FCFBF8',
+              100: '#F7F3EC',
+              200: '#EDE6DA',
+            },
+            ink: {
+              900: '#2A2421',
+              700: '#4E443F',
+              500: '#7D716B',
+            }
+          },
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'sans-serif'],
+            zh: ['"Noto Sans SC"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: #FCFBF8;
+      color: #2A2421;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-zh {
+      font-family: 'Noto Sans SC', sans-serif;
+    }
+    /* 3D Flashcard Flip */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F7F3EC;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D9CFC4;
+      border-radius: 9999px;
+    }
+    /* Pulse animation for Mic */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.92); box-shadow: 0 0 0 0 rgba(217, 93, 72, 0.55); }
+      70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(217, 93, 72, 0); }
+      100% { transform: scale(0.92); box-shadow: 0 0 0 0 rgba(217, 93, 72, 0); }
+    }
+    .mic-recording {
+      animation: pulse-ring 1.4s infinite;
+    }
+    /* Hide scrollbar for horizontal pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Canvas touch handling */
+    #hanzi-canvas {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row bg-cream-50 text-ink-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Desktop Sidebar -->
+  <aside class="hidden md:flex md:flex-col w-64 bg-white border-r border-cream-200 min-h-screen sticky top-0 h-screen shrink-0">
+    <div class="p-6 border-b border-cream-100">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-coral-500 text-white flex items-center justify-center font-zh font-bold text-xl shadow-sm">
+          华
+        </div>
+        <div>
+          <h1 class="font-bold text-base text-ink-900 leading-tight">HoaNgữ Công Sở</h1>
+          <p class="text-xs text-ink-500">HSK 1-2 → HSK 3-4</p>
+        </div>
+      </div>
+    </div>
+
+    <nav class="flex-1 p-4 space-y-1.5" id="desktop-nav">
+      <!-- Nav buttons rendered by JS -->
+    </nav>
+
+    <div class="p-4 m-4 rounded-2xl bg-coral-50 border border-coral-100">
+      <div class="flex items-center justify-between text-xs font-semibold text-coral-700 mb-1">
+        <span>Chuỗi học tập</span>
+        <span id="sidebar-streak">🔥 1 ngày</span>
+      </div>
+      <div class="flex items-center justify-between text-xs text-ink-700">
+        <span>Điểm kinh nghiệm</span>
+        <span class="font-bold text-coral-600" id="sidebar-xp">0 XP</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-8">
+    <!-- Global Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-cream-200 px-4 py-3 md:px-8">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <!-- Mobile Brand -->
+        <div class="flex items-center gap-2.5 md:hidden">
+          <div class="w-8 h-8 rounded-lg bg-coral-500 text-white flex items-center justify-center font-zh font-bold text-base">
+            华
+          </div>
+          <div>
+            <div class="font-bold text-sm leading-tight">HoaNgữ Công Sở</div>
+            <div class="text-[11px] text-ink-500" id="mobile-header-xp">0 XP • 🔥 1 ngày</div>
+          </div>
+        </div>
+
+        <!-- Desktop Page Title -->
+        <div class="hidden md:block">
+          <h2 id="header-title" class="text-lg font-bold text-ink-900">Tổng quan học tập</h2>
+        </div>
+
+        <!-- Global Controls: Pinyin Toggle & Speed Selector -->
+        <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+          <!-- Pinyin Toggle -->
+          <button
+            id="btn-toggle-pinyin"
+            onclick="togglePinyin()"
+            class="flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer"
+            title="Bật/Tắt Pinyin toàn ứng dụng"
+          >
+            <span class="w-2 h-2 rounded-full" id="pinyin-dot"></span>
+            <span>Pinyin: <strong id="pinyin-label">Bật</strong></span>
+          </button>
+
+          <!-- Speech Speed Toggle -->
+          <div class="flex items-center bg-cream-100 p-1 rounded-xl border border-cream-200 text-xs font-medium">
+            <button
+              id="btn-speed-slow"
+              onclick="setSpeechRate(0.75)"
+              class="px-2.5 py-1 rounded-lg transition-all cursor-pointer"
+            >
+              0.75x Chậm
+            </button>
+            <button
+              id="btn-speed-normal"
+              onclick="setSpeechRate(1.0)"
+              class="px-2.5 py-1 rounded-lg transition-all cursor-pointer"
+            >
+              1.0x Chuẩn
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View Container -->
+    <main id="app-content" class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 md:px-8">
+      <!-- Content injected dynamically -->
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-cream-200 px-2 py-1.5 flex justify-around items-center shadow-lg">
+    <!-- Mobile nav items rendered by JS -->
+  </nav>
+
+  <script>
+    /* =========================================================================
+       1. NGUỒN DỮ LIỆU TIẾNG TRUNG CÔNG SỞ CHUẨN XÁC (HSK 3-4)
+       ========================================================================= */
+
+    const TOPICS = [
+      { id: 'office', name: 'Văn phòng', fullName: 'Văn phòng & Giao tiếp', icon: '💼', color: 'bg-amber-50 text-amber-700 border-amber-200' },
+      { id: 'accounting', name: 'Kế toán', fullName: 'Kế toán & Tài chính', icon: '🧾', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      { id: 'manufacturing', name: 'Sản xuất', fullName: 'Công ty Sản xuất & Xưởng', icon: '🏭', color: 'bg-sky-50 text-sky-700 border-sky-200' },
+      { id: 'grammar', name: 'Ngữ pháp', fullName: 'Ngữ pháp HSK 3-4', icon: '📘', color: 'bg-rose-50 text-rose-700 border-rose-200' }
+    ];
+
+    const VOCAB_DATA = [
+      // --- 1. VĂN PHÒNG & GIAO TIẾP CÔNG SỞ (12 từ) ---
+      { id: 'v1', topic: 'office', hsk: 'HSK 4', hanzi: '汇报', pinyin: 'huìbào', meaning: 'Báo cáo (công việc cho cấp trên)', exampleHanzi: '下午三点我要向经理汇报工作进度。', examplePinyin: 'Xiàwǔ sān diǎn wǒ yào xiàng jīnglǐ huìbào gōngzuò jìndù.', exampleVi: '3 giờ chiều tôi phải báo cáo tiến độ công việc với giám đốc.' },
+      { id: 'v2', topic: 'office', hsk: 'HSK 4', hanzi: '安排', pinyin: 'ānpái', meaning: 'Sắp xếp, bố trí', exampleHanzi: '请帮我安排一下明天的客户会议。', examplePinyin: 'Qǐng bāng wǒ ānpái yīxià míngtiān de kèhù huìyì.', exampleVi: 'Làm ơn giúp tôi sắp xếp cuộc họp khách hàng ngày mai nhé.' },
+      { id: 'v3', topic: 'office', hsk: 'HSK 4', hanzi: '确认', pinyin: 'quèrèn', meaning: 'Xác nhận', exampleHanzi: '收到邮件后，请回复确认一下。', examplePinyin: 'Shōudào yóujiàn hòu, qǐng huífù quèrèn yīxià.', exampleVi: 'Sau khi nhận được email, vui lòng phản hồi xác nhận.' },
+      { id: 'v4', topic: 'office', hsk: 'HSK 4', hanzi: '通知', pinyin: 'tōngzhī', meaning: 'Thông báo', exampleHanzi: '人事部发通知说周五下午开全员大会。', examplePinyin: 'Rénshìbù fā tōngzhī shuō zhōuwǔ xiàwǔ kāi quányuán dàhuì.', exampleVi: 'Phòng nhân sự ra thông báo chiều thứ Sáu họp toàn công ty.' },
+      { id: 'v5', topic: 'office', hsk: 'HSK 4', hanzi: '加班', pinyin: 'jiābān', meaning: 'Tăng ca, làm thêm giờ', exampleHanzi: '月底事情太多了，今天可能要加班。', examplePinyin: 'Yuèdǐ shìqing tài duō le, jīntiān kěnéng yào jiābān.', exampleVi: 'Cuối tháng nhiều việc quá, hôm nay có thể phải tăng ca.' },
+      { id: 'v6', topic: 'office', hsk: 'HSK 3', hanzi: '请假', pinyin: 'qǐngjià', meaning: 'Xin nghỉ phép', exampleHanzi: '我身体有点不舒服，明天想请假一天。', examplePinyin: 'Wǒ shēntǐ yǒudiǎn bù shūfu, míngtiān xiǎng qǐngjià yī tiān.', exampleVi: 'Tôi thấy hơi không khỏe, ngày mai muốn xin nghỉ phép một ngày.' },
+      { id: 'v7', topic: 'office', hsk: 'HSK 3', hanzi: '会议', pinyin: 'huìyì', meaning: 'Cuộc họp, hội nghị', exampleHanzi: '会议室里正在开重要的讨论会议。', examplePinyin: 'Huìyìshì lǐ zhèngzài kāi zhòngyào de tǎolùn huìyì.', exampleVi: 'Trong phòng họp đang diễn ra cuộc họp thảo luận quan trọng.' },
+      { id: 'v8', topic: 'office', hsk: 'HSK 4', hanzi: '文件', pinyin: 'wénjiàn', meaning: 'Tài liệu, văn kiện, tập tin', exampleHanzi: '我已经把最新的文件发到你的邮箱了。', examplePinyin: 'Wǒ yǐjīng bǎ zuìxīn de wénjiàn fā dào nǐ de yóuxiāng le.', exampleVi: 'Tôi đã gửi tài liệu mới nhất vào hộp thư của bạn rồi.' },
+      { id: 'v9', topic: 'office', hsk: 'HSK 4', hanzi: '签字', pinyin: 'qiānzì', meaning: 'Ký tên', exampleHanzi: '这份合同需要总经理签字才能生效。', examplePinyin: 'Zhè fèn hétong xūyào zǒngjīnglǐ qiānzì cáinéng shēngxiào.', exampleVi: 'Bản hợp đồng này cần Tổng giám đốc ký tên mới có hiệu lực.' },
+      { id: 'v10', topic: 'office', hsk: 'HSK 3', hanzi: '邮件', pinyin: 'yóujiàn', meaning: 'Email, thư điện tử', exampleHanzi: '每天早上我都会先检查工作邮件。', examplePinyin: 'Měitiān zǎoshang wǒ dōu huì xiān jiǎnchá gōngzuò yóujiàn.', exampleVi: 'Mỗi sáng tôi đều kiểm tra email công việc trước tiên.' },
+      { id: 'v11', topic: 'office', hsk: 'HSK 4', hanzi: '部门', pinyin: 'bùmén', meaning: 'Phòng ban, bộ phận', exampleHanzi: '这个项目需要各个部门一起配合。', examplePinyin: 'Zhège xiàngmù xūyào gègè bùmén yīqǐ pèihé.', exampleVi: 'Dự án này cần các phòng ban cùng nhau phối hợp.' },
+      { id: 'v12', topic: 'office', hsk: 'HSK 4', hanzi: '负责', pinyin: 'fùzé', meaning: 'Phụ trách, chịu trách nhiệm', exampleHanzi: '请问这个订单是由哪位同事负责的？', examplePinyin: 'Qǐngwèn zhège dìngdān shì yóu nǎ wèi tóngshì fùzé de?', exampleVi: 'Xin hỏi đơn hàng này do đồng nghiệp nào phụ trách vậy?' },
+
+      // --- 2. KẾ TOÁN & TÀI CHÍNH (12 từ) ---
+      { id: 'v13', topic: 'accounting', hsk: 'HSK 4', hanzi: '发票', pinyin: 'fāpiào', meaning: 'Hóa đơn (VAT / hóa đơn tài chính)', exampleHanzi: '出差回来的发票请贴好交给财务部。', examplePinyin: 'Chūchāi huílái de fāpiào qǐng tiē hǎo jiāo gěi cáiwùbù.', exampleVi: 'Hóa đơn đi công tác về vui lòng dán gọn gàng rồi nộp cho phòng tài chính.' },
+      { id: 'v14', topic: 'accounting', hsk: 'HSK 4', hanzi: '报销', pinyin: 'bàoxiāo', meaning: 'Thanh toán hoàn ứng, quyết toán chi phí', exampleHanzi: '这笔交通费可以申请报销吗？', examplePinyin: 'Zhè bǐ jiāotōngfèi kěyǐ shēnqǐng bàoxiāo ma?', exampleVi: 'Khoản phí đi lại này có thể làm thủ tục hoàn ứng không?' },
+      { id: 'v15', topic: 'accounting', hsk: 'HSK 4', hanzi: '账单', pinyin: 'zhàngdān', meaning: 'Bảng kê thanh toán, hóa đơn công nợ', exampleHanzi: '请核对一下这个月的供应商账单。', examplePinyin: 'Qǐng héduì yīxià zhège yuè de gōngyìngshāng zhàngdān.', exampleVi: 'Vui lòng kiểm tra đối chiếu bảng kê của nhà cung cấp tháng này.' },
+      { id: 'v16', topic: 'accounting', hsk: 'HSK 4', hanzi: '对账', pinyin: 'duìzhàng', meaning: 'Đối chiếu công nợ, đối soát sổ sách', exampleHanzi: '每月底我们都要和客户进行对账。', examplePinyin: 'Měi yuèdǐ wǒmen dōu yào hé kèhù jìnxíng duìzhàng.', exampleVi: 'Mỗi cuối tháng chúng tôi đều phải đối chiếu công nợ với khách hàng.' },
+      { id: 'v17', topic: 'accounting', hsk: 'HSK 4', hanzi: '预算', pinyin: 'yùsuàn', meaning: 'Ngân sách, dự toán', exampleHanzi: '这次采购的费用不能超过预算。', examplePinyin: 'Zhè cì cǎigòu de fèiyòng bù néng chāoguò yùsuàn.', exampleVi: 'Chi phí mua hàng lần này không được vượt quá ngân sách.' },
+      { id: 'v18', topic: 'accounting', hsk: 'HSK 4', hanzi: '税', pinyin: 'shuì', meaning: 'Thuế', exampleHanzi: '请问这个报价包含增值税吗？', examplePinyin: 'Qǐngwèn zhège bàojià bāohán zēngzhíshuì ma?', exampleVi: 'Xin hỏi báo giá này đã bao gồm thuế giá trị gia tăng (VAT) chưa?' },
+      { id: 'v19', topic: 'accounting', hsk: 'HSK 4', hanzi: '付款', pinyin: 'fùkuǎn', meaning: 'Thanh toán, trả tiền', exampleHanzi: '审批通过后，我们周五安排付款。', examplePinyin: 'Shěnpī tōngguò hòu, wǒmen zhōuwǔ ānpái fùkuǎn.', exampleVi: 'Sau khi phê duyệt thông qua, thứ Sáu chúng tôi sẽ sắp xếp thanh toán.' },
+      { id: 'v20', topic: 'accounting', hsk: 'HSK 4', hanzi: '收款', pinyin: 'shōukuǎn', meaning: 'Thu tiền, nhận tiền thanh toán', exampleHanzi: '银行已经确认收到这笔收款了。', examplePinyin: 'Yínháng yǐjīng quèrèn shōudào zhè bǐ shōukuǎn le.', exampleVi: 'Ngân hàng đã xác nhận nhận được khoản tiền thanh toán này rồi.' },
+      { id: 'v21', topic: 'accounting', hsk: 'HSK 4', hanzi: '成本', pinyin: 'chéngběn', meaning: 'Chi phí, giá thành', exampleHanzi: '今年原材料的成本上涨了百分之十。', examplePinyin: 'Jīnnián yuáncáiliào de chéngběn shàngzhǎng le bǎifēnzhī shí.', exampleVi: 'Năm nay chi phí nguyên vật liệu đã tăng 10%.' },
+      { id: 'v22', topic: 'accounting', hsk: 'HSK 4', hanzi: '利润', pinyin: 'lìrùn', meaning: 'Lợi nhuận', exampleHanzi: '降低成本有助于提高公司的利润。', examplePinyin: 'Jiàngdī chéngběn yǒuzhùyú tígāo gōngsī de lìrùn.', exampleVi: 'Giảm giá thành giúp nâng cao lợi nhuận của công ty.' },
+      { id: 'v23', topic: 'accounting', hsk: 'HSK 4', hanzi: '财务', pinyin: 'cáiwù', meaning: 'Tài chính, bộ phận tài chính kế toán', exampleHanzi: '报销单需要经过财务主管审核。', examplePinyin: 'Bàoxiāodān xūyào jīngguò cáiwù zhǔguǎn shěnhé.', exampleVi: 'Phiếu hoàn ứng cần qua trưởng phòng tài chính xét duyệt.' },
+      { id: 'v24', topic: 'accounting', hsk: 'HSK 4', hanzi: '报表', pinyin: 'bàobiǎo', meaning: 'Báo cáo (tài chính / thống kê dạng bảng)', exampleHanzi: '月初五号前要完成上个月的财务报表。', examplePinyin: 'Yuèchū wǔ hào qián yào wánchéng shàng ge yuè de cáiwù bàobiǎo.', exampleVi: 'Trước mùng 5 đầu tháng phải hoàn thành báo cáo tài chính tháng trước.' },
+
+      // --- 3. CÔNG TY SẢN XUẤT & XƯỞNG (12 từ) ---
+      { id: 'v25', topic: 'manufacturing', hsk: 'HSK 4', hanzi: '生产', pinyin: 'shēngchǎn', meaning: 'Sản xuất', exampleHanzi: '这条生产线每天可以生产两千件产品。', examplePinyin: 'Zhè tiáo shēngchǎnxiàn měitiān kěyǐ shēngchǎn liǎngqiān jiàn chǎnpǐn.', exampleVi: 'Dây chuyền sản xuất này mỗi ngày có thể sản xuất 2.000 sản phẩm.' },
+      { id: 'v26', topic: 'manufacturing', hsk: 'HSK 4', hanzi: '车间', pinyin: 'chējiān', meaning: 'Phân xưởng', exampleHanzi: '进入生产车间必须戴安全帽。', examplePinyin: 'Jìnrù shēngchǎn chējiān bìxū dài ānquánmào.', exampleVi: 'Vào phân xưởng sản xuất bắt buộc phải đội mũ bảo hộ.' },
+      { id: 'v27', topic: 'manufacturing', hsk: 'HSK 4', hanzi: '订单', pinyin: 'dìngdān', meaning: 'Đơn đặt hàng', exampleHanzi: '这个季度的海外订单比去年多很多。', examplePinyin: 'Zhège jìdù de hǎiwài dìngdān bǐ qùnián duō hěnduō.', exampleVi: 'Đơn hàng nước ngoài quý này nhiều hơn năm ngoái rất nhiều.' },
+      { id: 'v28', topic: 'manufacturing', hsk: 'HSK 4', hanzi: '质量', pinyin: 'zhìliàng', meaning: 'Chất lượng', exampleHanzi: '我们公司一直非常重视产品质量。', examplePinyin: 'Wǒmen gōngsī yīzhí fēicháng zhòngshì chǎnpǐn zhìliàng.', exampleVi: 'Công ty chúng tôi luôn rất coi trọng chất lượng sản phẩm.' },
+      { id: 'v29', topic: 'manufacturing', hsk: 'HSK 4', hanzi: '检验', pinyin: 'jiǎnyàn', meaning: 'Kiểm tra chất lượng (QC / kiểm định)', exampleHanzi: '这批货还没经过质检部门检验。', examplePinyin: 'Zhè pī huò hái méi jīngguò zhìjiǎn bùmén jiǎnyàn.', exampleVi: 'Lô hàng này vẫn chưa qua bộ phận QC kiểm định.' },
+      { id: 'v30', topic: 'manufacturing', hsk: 'HSK 4', hanzi: '交货', pinyin: 'jiāohuò', meaning: 'Giao hàng', exampleHanzi: '请问这批订单能按时交货吗？', examplePinyin: 'Qǐngwèn zhè pī dìngdān néng ànshí jiāohuò ma?', exampleVi: 'Xin hỏi lô đơn hàng này có thể giao hàng đúng hạn không?' },
+      { id: 'v31', topic: 'manufacturing', hsk: 'HSK 4', hanzi: '库存', pinyin: 'kùcún', meaning: 'Hàng tồn kho', exampleHanzi: '请帮我查一下仓库里的库存数量。', examplePinyin: 'Qǐng bāng wǒ chá yīxià cāngkù lǐ de kùcún shùliàng.', exampleVi: 'Giúp tôi kiểm tra số lượng tồn kho trong kho nhé.' },
+      { id: 'v32', topic: 'manufacturing', hsk: 'HSK 4', hanzi: '原料', pinyin: 'yuánliào', meaning: 'Nguyên vật liệu', exampleHanzi: '如果原料明天不到，生产线就要停了。', examplePinyin: 'Rúguǒ yuánliào míngtiān bù dào, shēngchǎnxiàn jiù yào tíng le.', exampleVi: 'Nếu nguyên liệu ngày mai không về, dây chuyền sản xuất sẽ phải dừng.' },
+      { id: 'v33', topic: 'manufacturing', hsk: 'HSK 4', hanzi: '进度', pinyin: 'jìndù', meaning: 'Tiến độ', exampleHanzi: '目前的生产进度已经完成了百分之八十。', examplePinyin: 'Mùqián de shēngchǎn jìndù yǐjīng wánchéng le bǎifēnzhī bāshí.', exampleVi: 'Tiến độ sản xuất hiện tại đã hoàn thành được 80% rồi.' },
+      { id: 'v34', topic: 'manufacturing', hsk: 'HSK 4', hanzi: '设备', pinyin: 'shèbèi', meaning: 'Thiết bị, máy móc', exampleHanzi: '二号车间的设备今天需要维修保养。', examplePinyin: 'Èr hào chējiān de shèbèi jīntiān xūyào wéixiū bǎoyǎng.', exampleVi: 'Thiết bị ở phân xưởng số 2 hôm nay cần bảo trì sửa chữa.' },
+      { id: 'v35', topic: 'manufacturing', hsk: 'HSK 4', hanzi: '样品', pinyin: 'yàngpǐn', meaning: 'Hàng mẫu, sản phẩm mẫu', exampleHanzi: '客户确认样品之后，我们才开始批量生产。', examplePinyin: 'Kèhù quèrèn yàngpǐn zhīhòu, wǒmen cái kāishǐ pīliàng shēngchǎn.', exampleVi: 'Sau khi khách hàng xác nhận hàng mẫu, chúng tôi mới bắt đầu sản xuất hàng loạt.' },
+      { id: 'v36', topic: 'manufacturing', hsk: 'HSK 4', hanzi: '包装', pinyin: 'bāozhuāng', meaning: 'Đóng gói, bao bì', exampleHanzi: '出口产品的包装一定要结实防潮。', examplePinyin: 'Chūkǒu chǎnpǐn de bāozhuāng yīdìng yào jiēshi fángcháo.', exampleVi: 'Bao bì sản phẩm xuất khẩu nhất định phải chắc chắn và chống ẩm.' },
+
+      // --- 4. NGỮ PHÁP & MẪU CÂU NÂNG CẤP HSK 3-4 (8 cấu trúc) ---
+      { id: 'g1', topic: 'grammar', hsk: 'HSK 3', hanzi: '把 + Tân ngữ + Động từ', pinyin: 'bǎ + O + V + thành phần khác', meaning: 'Câu chữ 把: Nhấn mạnh sự xử lý, tác động làm thay đổi vị trí/trạng thái của đối tượng', exampleHanzi: '请把这张发票交给财务部的王会计。', examplePinyin: 'Qǐng bǎ zhè zhāng fāpiào jiāo gěi cáiwùbù de Wáng kuàijì.', exampleVi: 'Vui lòng đưa tờ hóa đơn này cho kế toán Vương ở phòng tài chính.' },
+      { id: 'g2', topic: 'grammar', hsk: 'HSK 3', hanzi: '被 + Tác nhân + Động từ', pinyin: 'bèi + (A) + V + thành phần khác', meaning: 'Câu chữ 被 (Câu bị động): Bị / được làm gì đó', exampleHanzi: '那批不合格的产品被质检部退回来了。', examplePinyin: 'Nà pī bù hégé de chǎnpǐn bèi zhìjiǎnbù tuì huílái le.', exampleVi: 'Lô sản phẩm không đạt chuẩn đó đã bị bộ phận QC trả lại rồi.' },
+      { id: 'g3', topic: 'grammar', hsk: 'HSK 3', hanzi: '除了...以外，还/都...', pinyin: 'chúle... yǐwài, hái/dōu...', meaning: 'Ngoài ... ra, còn / đều ...', exampleHanzi: '除了核对账单以外，我还要准备月度报表。', examplePinyin: 'Chúle héduì zhàngdān yǐwài, wǒ hái yào zhǔnbèi yuèdù bàobiǎo.', exampleVi: 'Ngoài việc đối chiếu bảng kê ra, tôi còn phải chuẩn bị báo cáo tháng.' },
+      { id: 'g4', topic: 'grammar', hsk: 'HSK 3', hanzi: '虽然...，但是...', pinyin: 'suīrán..., dànshì...', meaning: 'Tuy rằng / Mặc dù ..., nhưng ...', exampleHanzi: '虽然时间很紧，但是我们一定能按时交货。', examplePinyin: 'Suīrán shíjiān hěn jǐn, dànshì wǒmen yīdìng néng ànshí jiāohuò.', exampleVi: 'Tuy thời gian rất gấp, nhưng chúng tôi nhất định có thể giao hàng đúng hạn.' },
+      { id: 'g5', topic: 'grammar', hsk: 'HSK 3', hanzi: '如果...，就...', pinyin: 'rúguǒ..., jiù...', meaning: 'Nếu ..., thì ...', exampleHanzi: '如果样品没问题，我们就签合同吧。', examplePinyin: 'Rúguǒ yàngpǐn méi wèntí, wǒmen jiù qiān hétong ba.', exampleVi: 'Nếu hàng mẫu không có vấn đề gì, thì chúng ta ký hợp đồng nhé.' },
+      { id: 'g6', topic: 'grammar', hsk: 'HSK 3', hanzi: '越来越 + Tính từ', pinyin: 'yuèláiyuè + Adj', meaning: 'Càng ngày càng ...', exampleHanzi: '最近公司的海外订单越来越多了。', examplePinyin: 'Zuìjìn gōngsī de hǎiwài dìngdān yuèláiyuè duō le.', exampleVi: 'Gần đây đơn hàng nước ngoài của công ty càng ngày càng nhiều.' },
+      { id: 'g7', topic: 'grammar', hsk: 'HSK 3', hanzi: '先...，然后...', pinyin: 'xiān..., ránhòu...', meaning: 'Trước tiên ..., sau đó ...', exampleHanzi: '我们先检查库存，然后再决定采购数量。', examplePinyin: 'Wǒmen xiān jiǎnchá kùcún, ránhòu zài juédìng cǎigòu shùliàng.', exampleVi: 'Chúng ta kiểm tra tồn kho trước, sau đó mới quyết định số lượng mua hàng.' },
+      { id: 'g8', topic: 'grammar', hsk: 'HSK 3', hanzi: '一边...，一边...', pinyin: 'yībiān..., yībiān...', meaning: 'Vừa ..., vừa ... (hai hành động diễn ra song song)', exampleHanzi: '我们一边看财务报表，一边讨论下个月的预算。', examplePinyin: 'Wǒmen yībiān kàn cáiwù bàobiǎo, yībiān tǎolùn xià ge yuè de yùsuàn.', exampleVi: 'Chúng ta vừa xem báo cáo tài chính, vừa thảo luận ngân sách tháng tới.' }
+    ];
+
+    // 4 ĐOẠN HỘI THOẠI CÔNG SỞ THỰC TẾ (Mỗi đoạn 6-7 câu + 3 câu hỏi Nghe-Hiểu)
+    const DIALOGUES_DATA = [
+      {
+        id: 'd1',
+        topic: 'accounting',
+        title: 'Đối chiếu hóa đơn & Hoàn ứng',
+        subtitle: 'Kế toán • 报销 & 发票',
+        level: 'HSK 3-4',
+        lines: [
+          { speaker: 'Tiểu Minh (Kinh doanh)', hanzi: '王会计，打扰一下，我来提交上个月的出差报销单。', pinyin: 'Wáng kuàijì, dǎrǎo yīxià, wǒ lái tíjiāo shàng ge yuè de chūchāi bàoxiāodān.', vi: 'Kế toán Vương ơi, làm phiền chút, tôi đến nộp phiếu hoàn ứng công tác tháng trước.' },
+          { speaker: 'Kế toán Vương', hanzi: '好的，请把报销单和发票都给我看看。', pinyin: 'Hǎo de, qǐng bǎ bàoxiāodān hé fāpiào dōu gěi wǒ kànkan.', vi: 'Được rồi, đưa cả phiếu hoàn ứng và hóa đơn cho tôi xem nhé.' },
+          { speaker: 'Tiểu Minh (Kinh doanh)', hanzi: '这是机票、酒店和交通费的发票，我都按时间贴好了。', pinyin: 'Zhè shì jīpiào, jiǔdiàn hé jiāotōngfèi de fāpiào, wǒ dōu àn shíjiān tiē hǎo le.', vi: 'Đây là hóa đơn vé máy bay, khách sạn và phí đi lại, tôi đều dán theo thứ tự thời gian rồi.' },
+          { speaker: 'Kế toán Vương', hanzi: '我核对了一下，金额没问题，但是这张餐饮发票没有公司税号。', pinyin: 'Wǒ héduì le yīxià, jīn\'é méi wèntí, dànshì zhè zhāng cānyǐn fāpiào méiyǒu gōngsī shuìhào.', vi: 'Tôi đối chiếu rồi, số tiền không vấn đề gì, nhưng tờ hóa đơn ăn uống này không có mã số thuế công ty.' },
+          { speaker: 'Tiểu Minh (Kinh doanh)', hanzi: '哎呀，不好意思！我忘了让餐厅开增值税发票了。', pinyin: 'Āiyā, bù hǎoyìsi! Wǒ wàng le ràng cāntīng kāi zēngzhíshuì fāpiào le.', vi: 'Ôi ngại quá! Tôi quên bảo nhà hàng xuất hóa đơn VAT rồi.' },
+          { speaker: 'Kế toán Vương', hanzi: '没关系，你先联系餐厅补开一下，补齐后我们周五安排付款。', pinyin: 'Méi guānxi, nǐ xiān liánxì cāntīng bǔkāi yīxià, bǔqí hòu wǒmen zhōuwǔ ānpái fùkuǎn.', vi: 'Không sao đâu, bạn liên hệ nhà hàng xuất bổ sung trước nhé, đủ rồi thì thứ Sáu chúng tôi sắp xếp thanh toán.' }
+        ],
+        questions: [
+          { q: 'Tiểu Minh đến gặp kế toán Vương để làm gì?', options: ['Xin tăng lương', 'Nộp phiếu hoàn ứng công tác', 'Đối chiếu tồn kho', 'Xin nghỉ phép'], answer: 1 },
+          { q: 'Tờ hóa đơn ăn uống (餐饮发票) gặp vấn đề gì?', options: ['Bị rách', 'Sai số tiền', 'Thiếu mã số thuế công ty', 'Quá hạn 1 năm'], answer: 2 },
+          { q: 'Khi nào phòng kế toán sẽ sắp xếp thanh toán sau khi bổ sung đủ hóa đơn?', options: ['Thứ Hai', 'Thứ Tư', 'Thứ Sáu', 'Cuối tháng sau'], answer: 2 }
+        ]
+      },
+      {
+        id: 'd2',
+        topic: 'manufacturing',
+        title: 'Kiểm tra tiến độ đơn hàng tại xưởng',
+        subtitle: 'Sản xuất • 订单进度 & 交货',
+        level: 'HSK 4',
+        lines: [
+          { speaker: 'Quản lý Lan', hanzi: '李主管，A公司的那批五千件订单，现在生产进度怎么样了？', pinyin: 'Lǐ zhǔguǎn, A gōngsī de nà pī wǔqiān jiàn dìngdān, xiànzài shēngchǎn jìndù zěnmeyàng le?', vi: 'Trưởng xưởng Lý ơi, lô đơn hàng 5.000 chiếc của công ty A tiến độ sản xuất giờ sao rồi?' },
+          { speaker: 'Trưởng xưởng Lý', hanzi: '目前已经完成了百分之八十，正在一号车间加紧包装。', pinyin: 'Mùqián yǐjīng wánchéng le bǎifēnzhī bāshí, zhèngzài yī hào chējiān jiājǐn bāozhuāng.', vi: 'Hiện tại đã hoàn thành 80% rồi, đang gấp rút đóng gói ở phân xưởng số 1.' },
+          { speaker: 'Quản lý Lan', hanzi: '客户刚刚发邮件催我们，问下周三能不能按时交货。', pinyin: 'Kèhù gānggāng fā yóujiàn cuī wǒmen, wèn xià zhōusān néng bù néng ànshí jiāohuò.', vi: 'Khách hàng vừa gửi email giục chúng ta, hỏi thứ Tư tuần sau có giao hàng đúng hạn được không.' },
+          { speaker: 'Trưởng xưởng Lý', hanzi: '如果二号车间的设备没出故障，下周二就能全部完工。', pinyin: 'Rúguǒ èr hào chējiān de shèbèi méi chū gùzhàng, xià zhōu\'èr jiù néng quánbù wángōng.', vi: 'Nếu máy móc ở phân xưởng số 2 không gặp sự cố, thứ Ba tuần sau là có thể hoàn thành toàn bộ.' },
+          { speaker: 'Quản lý Lan', hanzi: '太好了！完工后别忘了立刻通知质检部来检验质量。', pinyin: 'Tài hǎo le! Wángōng hòu bié wàng le lìkè tōngzhī zhìjiǎnbù lái jiǎnyàn zhìliàng.', vi: 'Tốt quá! Làm xong đừng quên báo ngay cho bộ phận QC đến kiểm tra chất lượng nhé.' },
+          { speaker: 'Trưởng xưởng Lý', hanzi: '放心吧，我已经提前和质检部安排好时间了。', pinyin: 'Fàngxīn ba, wǒ yǐjīng tíqián hé zhìjiǎnbù ānpái hǎo shíjiān le.', vi: 'Yên tâm đi, tôi đã sắp xếp lịch trước với bộ phận QC rồi.' }
+        ],
+        questions: [
+          { q: 'Đơn hàng của công ty A hiện đã hoàn thành bao nhiêu phần trăm?', options: ['50%', '70%', '80%', '100%'], answer: 2 },
+          { q: 'Khách hàng muốn biết khi nào có thể giao hàng đúng hạn?', options: ['Thứ Hai tuần sau', 'Thứ Tư tuần sau', 'Thứ Sáu tuần sau', 'Cuối tháng này'], answer: 1 },
+          { q: 'Sau khi hoàn thành sản xuất, bước tiếp theo cần làm là gì?', options: ['Gửi hóa đơn ngay', 'Thông báo bộ phận QC kiểm tra chất lượng', 'Đóng cửa phân xưởng', 'Nhập thêm nguyên liệu'], answer: 1 }
+        ]
+      },
+      {
+        id: 'd3',
+        topic: 'office',
+        title: 'Báo cáo công việc & Xin nghỉ phép',
+        subtitle: 'Văn phòng • 汇报工作 & 请假',
+        level: 'HSK 3-4',
+        lines: [
+          { speaker: 'Nhân viên Hoa', hanzi: '经理，您现在有空吗？我想向您汇报一下本周的工作。', pinyin: 'Jīnglǐ, nín xiànzài yǒukòng ma? Wǒ xiǎng xiàng nín huìbào yīxià běn zhōu de gōngzuò.', vi: 'Giám đốc ơi, anh hiện có rảnh không ạ? Em muốn báo cáo công việc tuần này.' },
+          { speaker: 'Giám đốc Trần', hanzi: '请进，坐吧。这个月的客户资料都整理好了吗？', pinyin: 'Qǐng jìn, zuò ba. Zhège yuè de kèhù zīliào dōu zhěnglǐ hǎo le ma?', vi: 'Mời vào, ngồi đi. Tài liệu khách hàng tháng này đã sắp xếp xong hết chưa?' },
+          { speaker: 'Nhân viên Hoa', hanzi: '已经全部整理好了，文件也发到您的邮箱了，请您确认一下。', pinyin: 'Yǐjīng quánbù zhěnglǐ hǎo le, wénjiàn yě fā dào nín de yóuxiāng le, qǐng nín quèrèn yīxià.', vi: 'Đã sắp xếp xong hết rồi ạ, file cũng đã gửi vào email của anh, mời anh xác nhận giúp em.' },
+          { speaker: 'Giám đốc Trần', hanzi: '做得很好！对了，明天下午的部门会议你准备好了吗？', pinyin: 'Zuò de hěn hǎo! Duìle, míngtiān xiàwǔ de bùmén huìyì nǐ zhǔnbèi hǎo le ma?', vi: 'Làm tốt lắm! À, cuộc họp phòng ban chiều mai em chuẩn bị xong chưa?' },
+          { speaker: 'Nhân viên Hoa', hanzi: '准备好了。另外，经理，我后天家里有点事，想请假一天。', pinyin: 'Zhǔnbèi hǎo le. Lìngwài, jīnglǐ, wǒ hòutiān jiālǐ yǒudiǎn shì, xiǎng qǐngjià yī tiān.', vi: 'Em chuẩn bị xong rồi ạ. Ngoài ra, giám đốc ơi, ngày kia nhà em có chút việc, em muốn xin nghỉ phép 1 ngày.' },
+          { speaker: 'Giám đốc Trần', hanzi: '好的，你把请假单填好拿来给我签字，工作提前交接给小张。', pinyin: 'Hǎo de, nǐ bǎ qǐngjiàdān tián hǎo ná lái gěi wǒ qiānzì, gōngzuò tíqián jiāojiē gěi Xiǎo Zhāng.', vi: 'Được, em điền đơn xin nghỉ phép rồi mang qua anh ký tên, công việc nhớ bàn giao trước cho Tiểu Trương nhé.' }
+        ],
+        questions: [
+          { q: 'Nhân viên Hoa đã gửi tài liệu khách hàng đi đâu?', options: ['In ra đặt trên bàn', 'Gửi vào email của giám đốc', 'Gửi cho phòng kế toán', 'Chưa làm xong'], answer: 1 },
+          { q: 'Nhân viên Hoa muốn xin nghỉ phép vào lúc nào?', options: ['Ngày mai', 'Ngày kia (后天)', 'Tuần sau', 'Chiều nay'], answer: 1 },
+          { q: 'Giám đốc yêu cầu Hoa làm gì trước khi nghỉ?', options: ['Tăng ca 2 tiếng', 'Điền đơn xin nghỉ để ký và bàn giao việc cho Tiểu Trương', 'Hủy cuộc họp ngày mai', 'Gọi điện cho khách hàng'], answer: 1 }
+        ]
+      },
+      {
+        id: 'd4',
+        topic: 'manufacturing',
+        title: 'Kiểm tra hàng mẫu & Tồn kho',
+        subtitle: 'Liên phòng ban • 样品检验 & 库存',
+        level: 'HSK 4',
+        lines: [
+          { speaker: 'Kinh doanh Mai', hanzi: '张经理，新产品的样品出来了吗？客户在等我们寄过去。', pinyin: 'Zhāng jīnglǐ, xīn chǎnpǐn de yàngpǐn chūlái le ma? Kèhù zài děng wǒmen jì guòqù.', vi: 'Quản lý Trương ơi, hàng mẫu sản phẩm mới ra chưa ạ? Khách đang đợi bên mình gửi qua.' },
+          { speaker: 'Quản lý Trương', hanzi: '样品已经做好了，正在做最后的质量检验。', pinyin: 'Yàngpǐn yǐjīng zuò hǎo le, zhèngzài zuò zuìhòu de zhìliàng jiǎnyàn.', vi: 'Hàng mẫu làm xong rồi, đang làm bước kiểm tra chất lượng cuối cùng.' },
+          { speaker: 'Kinh doanh Mai', hanzi: '太好了！如果客户确认样品后马上下单，我们的原料库存够不够？', pinyin: 'Tài hǎo le! Rúguǒ kèhù quèrèn yàngpǐn hòu mǎshàng xiàdān, wǒmen de yuánliào kùcún gòu bù gòu?', vi: 'Tuyệt quá! Nếu khách xác nhận mẫu xong đặt hàng ngay thì tồn kho nguyên liệu của mình có đủ không ạ?' },
+          { speaker: 'Quản lý Trương', hanzi: '我刚才查过库存，目前原料只够生产三千件，大订单需要提前采购。', pinyin: 'Wǒ gāngcái chá guò kùcún, mùqián yuánliào zhǐ gòu shēngchǎn sānqiān jiàn, dà dìngdān xūyào tíqián cǎigòu.', vi: 'Tôi vừa kiểm tra tồn kho, hiện nguyên liệu chỉ đủ sản xuất 3.000 chiếc, đơn lớn thì cần mua hàng trước.' },
+          { speaker: 'Kinh doanh Mai', hanzi: '明白，那我先通知采购部做好预算准备。', pinyin: 'Míngbai, nà wǒ xiān tōngzhī cǎigòubù zuò hǎo yùsuàn zhǔnbèi.', vi: 'Em hiểu rồi, vậy để em báo trước cho phòng thu mua chuẩn bị ngân sách.' },
+          { speaker: 'Quản lý Trương', hanzi: '好的，样品检验一通过，我立刻把报告发给你。', pinyin: 'Hǎo de, yàngpǐn jiǎnyàn yī tōngguò, wǒ lìkè bǎ bàogào fā gěi nǐ.', vi: 'Được, ngay khi hàng mẫu kiểm định đạt, tôi sẽ gửi báo cáo cho em ngay.' }
+        ],
+        questions: [
+          { q: 'Hàng mẫu sản phẩm mới hiện đang ở giai đoạn nào?', options: ['Chưa bắt đầu làm', 'Đang kiểm tra chất lượng cuối cùng', 'Đã gửi cho khách', 'Bị lỗi phải làm lại'], answer: 1 },
+          { q: 'Lượng nguyên liệu tồn kho hiện tại đủ sản xuất bao nhiêu chiếc?', options: ['1.000 chiếc', '2.000 chiếc', '3.000 chiếc', '5.000 chiếc'], answer: 2 },
+          { q: 'Mai sẽ thông báo cho phòng ban nào để chuẩn bị ngân sách?', options: ['Phòng nhân sự', 'Phòng thu mua (采购部)', 'Phòng bảo vệ', 'Phòng marketing'], answer: 1 }
+        ]
+      }
+    ];
+
+    // MẪU CÂU LUYỆN NÓI (SPEAKING & SHADOWING)
+    const SPEAKING_DATA = [
+      { id: 's1', topic: 'office', hanzi: '请把这份文件发到我的邮箱。', pinyin: 'Qǐng bǎ zhè fèn wénjiàn fā dào wǒ de yóuxiāng.', vi: 'Vui lòng gửi tài liệu này vào email của tôi.' },
+      { id: 's2', topic: 'office', hanzi: '下午三点我们开部门会议。', pinyin: 'Xiàwǔ sān diǎn wǒmen kāi bùmén huìyì.', vi: '3 giờ chiều chúng ta họp phòng ban.' },
+      { id: 's3', topic: 'office', hanzi: '收到邮件后请回复确认一下。', pinyin: 'Shōudào yóujiàn hòu qǐng huífù quèrèn yīxià.', vi: 'Sau khi nhận email vui lòng phản hồi xác nhận.' },
+      { id: 's4', topic: 'accounting', hanzi: '请核对一下这个月的账单。', pinyin: 'Qǐng héduì yīxià zhège yuè de zhàngdān.', vi: 'Vui lòng đối chiếu bảng kê tháng này.' },
+      { id: 's5', topic: 'accounting', hanzi: '这笔费用可以申请报销吗？', pinyin: 'Zhè bǐ fèiyòng kěyǐ shēnqǐng bàoxiāo ma?', vi: 'Khoản chi phí này có thể xin hoàn ứng không?' },
+      { id: 's6', topic: 'accounting', hanzi: '请问这个报价包含税吗？', pinyin: 'Qǐngwèn zhège bàojià bāohán shuì ma?', vi: 'Xin hỏi báo giá này đã bao gồm thuế chưa?' },
+      { id: 's7', topic: 'manufacturing', hanzi: '这批订单能按时交货吗？', pinyin: 'Zhè pī dìngdān néng ànshí jiāohuò ma?', vi: 'Lô đơn hàng này có thể giao đúng hạn không?' },
+      { id: 's8', topic: 'manufacturing', hanzi: '请帮我查一下仓库的库存。', pinyin: 'Qǐng bāng wǒ chá yīxià cāngkù de kùcún.', vi: 'Giúp tôi kiểm tra tồn kho trong kho nhé.' },
+      { id: 's9', topic: 'manufacturing', hanzi: '虽然时间很紧，但是我们一定能完成。', pinyin: 'Suīrán shíjiān hěn jǐn, dànshì wǒmen yīdìng néng wánchéng.', vi: 'Tuy thời gian rất gấp, nhưng chúng tôi nhất định sẽ hoàn thành.' }
+    ];
+
+    // BÀI TẬP SẮP XẾP CÂU (HSK 3-4)
+    const SENTENCE_PUZZLES = [
+      {
+        id: 'p1',
+        vi: 'Vui lòng đưa tờ hóa đơn này cho phòng tài chính.',
+        tokens: ['请', '把', '这张发票', '交给', '财务部', '。'],
+        grammarNote: 'Cấu trúc câu chữ 把: 请把 + Tân ngữ (这张发票) + Động từ (交给) + Đối tượng (财务部).'
+      },
+      {
+        id: 'p2',
+        vi: 'Mặc dù thời gian rất gấp, nhưng chúng tôi nhất định có thể giao hàng đúng hạn.',
+        tokens: ['虽然', '时间很紧', '，但是', '我们一定能', '按时交货', '。'],
+        grammarNote: 'Cấu trúc 虽然...，但是... (Tuy... nhưng...) dùng để diễn tả quan hệ tương phản.'
+      },
+      {
+        id: 'p3',
+        vi: 'Nếu hàng mẫu không có vấn đề gì, thì chúng ta ký hợp đồng nhé.',
+        tokens: ['如果', '样品没问题', '，我们', '就', '签合同吧', '。'],
+        grammarNote: 'Cấu trúc điều kiện 如果...，就... (Nếu... thì...).'
+      },
+      {
+        id: 'p4',
+        vi: 'Chúng ta kiểm tra tồn kho trước, sau đó mới quyết định số lượng mua hàng.',
+        tokens: ['我们', '先', '检查库存', '，然后', '再决定', '采购数量。'],
+        grammarNote: 'Cấu trúc trình tự thời gian 先...，然后... (Trước tiên... sau đó...).'
+      },
+      {
+        id: 'p5',
+        vi: 'Ngoài việc đối chiếu bảng kê ra, tôi còn phải làm báo cáo tháng.',
+        tokens: ['除了', '核对账单', '以外，', '我还要', '做月度报表', '。'],
+        grammarNote: 'Cấu trúc 除了...以外，还... (Ngoài... ra, còn...).'
+      },
+      {
+        id: 'p6',
+        vi: 'Gần đây đơn hàng của công ty càng ngày càng nhiều.',
+        tokens: ['最近', '公司的', '订单', '越来越', '多了', '。'],
+        grammarNote: 'Cấu trúc 越来越 + Tính từ (Càng ngày càng...).'
+      }
+    ];
+
+    // CHỮ HÁN TẬP VIẾT CÔNG SỞ
+    const HANZI_PRACTICE_LIST = [
+      { char: '账', pinyin: 'zhàng', meaning: 'Sổ sách / Công nợ (账单, 对账)' },
+      { char: '税', pinyin: 'shuì', meaning: 'Thuế (增值税, 税号)' },
+      { char: '产', pinyin: 'chǎn', meaning: 'Sản xuất / Sản phẩm (生产, 产品)' },
+      { char: '质', pinyin: 'zhì', meaning: 'Chất lượng (质量, 质检)' },
+      { char: '报', pinyin: 'bào', meaning: 'Báo cáo / Hoàn ứng (汇报, 报销, 报表)' },
+      { char: '签', pinyin: 'qiān', meaning: 'Ký tên (签字, 签合同)' },
+      { char: '货', pinyin: 'huò', meaning: 'Hàng hóa (交货, 货物)' },
+      { char: '检', pinyin: 'jiǎn', meaning: 'Kiểm tra (检验, 检查)' },
+      { char: '算', pinyin: 'suàn', meaning: 'Tính toán / Ngân sách (预算, 核算)' },
+      { char: '票', pinyin: 'piào', meaning: 'Hóa đơn / Vé (发票, 机票)' },
+      { char: '订', pinyin: 'dìng', meaning: 'Đặt hàng (订单)' },
+      { char: '班', pinyin: 'bān', meaning: 'Ca làm việc (加班, 上班)' }
+    ];
+
+    /* =========================================================================
+       2. QUẢN LÝ TRẠNG THÁI & LOCALSTORAGE
+       ========================================================================= */
+
+    const STORAGE_KEY = 'hoangu_congso_state_v1';
+
+    let appState = {
+      activeTab: 'dashboard',
+      showPinyin: true,
+      speechRate: 1.0,
+      xp: 0,
+      streak: 1,
+      lastVisitDate: new Date().toDateString(),
+      masteredIds: [], // Array of vocab IDs
+      completedDialogues: [], // Array of dialogue IDs
+      completedPuzzles: [], // Array of puzzle IDs
+      // UI sub-states
+      vocabTopic: 'all',
+      vocabMode: 'flashcard', // 'flashcard' | 'quiz'
+      flashcardIndex: 0,
+      isCardFlipped: false,
+      activeDialogueId: 'd1',
+      showDialogueVi: true,
+      speakingTopic: 'all',
+      writingMode: 'puzzle', // 'puzzle' | 'canvas'
+      puzzleIndex: 0,
+      canvasCharIndex: 0
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+          // Update streak if new day
+          const today = new Date().toDateString();
+          if (appState.lastVisitDate !== today) {
+            const last = new Date(appState.lastVisitDate);
+            const diffDays = Math.round((new Date(today) - last) / (1000 * 60 * 60 * 24));
+            if (diffDays === 1) {
+              appState.streak += 1;
+            } else if (diffDays > 1) {
+              appState.streak = 1;
+            }
+            appState.lastVisitDate = today;
+            saveState();
+          }
+        }
+      } catch (e) {
+        console.warn('Không thể đọc localStorage:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        const toSave = {
+          showPinyin: appState.showPinyin,
+          speechRate: appState.speechRate,
+          xp: appState.xp,
+          streak: appState.streak,
+          lastVisitDate: appState.lastVisitDate,
+          masteredIds: appState.masteredIds,
+          completedDialogues: appState.completedDialogues,
+          completedPuzzles: appState.completedPuzzles
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) {
+        console.warn('Không thể lưu localStorage:', e);
+      }
+      updateHeaderStats();
+    }
+
+    function addXP(amount, message) {
+      appState.xp += amount;
+      saveState();
+      if (message) {
+        showToast(`+${amount} XP • ${message}`, 'success');
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-emerald-600 text-white'
+        : type === 'error'
+        ? 'bg-rose-600 text-white'
+        : 'bg-ink-900 text-white';
+      el.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium transform transition-all duration-300 translate-y-0 opacity-100`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    /* =========================================================================
+       3. HỆ THỐNG PHÁT ÂM AN TOÀN (WEB SPEECH API - zh-CN)
+       ========================================================================= */
+
+    let isPlayingDialogue = false;
+    let currentPlayingLineIdx = -1;
+
+    function stopSpeech() {
+      isPlayingDialogue = false;
+      currentPlayingLineIdx = -1;
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+    }
+
+    function speakChinese(text, onEndCallback = null) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Trình duyệt của bạn không hỗ trợ đọc âm thanh tự động.', 'error');
+        if (onEndCallback) onEndCallback();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-CN';
+        utter.rate = appState.speechRate;
+        const voices = window.speechSynthesis.getVoices();
+        const zhVoice = voices.find(v => v.lang.includes('zh-CN') || v.lang.includes('zh_CN')) || voices.find(v => v.lang.startsWith('zh'));
+        if (zhVoice) utter.voice = zhVoice;
+
+        utter.onend = () => {
+          if (onEndCallback) onEndCallback();
+        };
+        utter.onerror = () => {
+          if (onEndCallback) onEndCallback();
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        console.warn('Lỗi phát âm:', e);
+        if (onEndCallback) onEndCallback();
+      }
+    }
+
+    // Preload voices on some browsers
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    /* =========================================================================
+       4. ĐIỀU HƯỚNG & GLOBAL CONTROLS
+       ========================================================================= */
+
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Tổng quan', icon: '🏠' },
+      { id: 'vocab', label: 'Từ vựng', icon: '🗂️' },
+      { id: 'listening', label: 'Nghe & Hội thoại', icon: '🎧' },
+      { id: 'speaking', label: 'Luyện Nói', icon: '🎙️' },
+      { id: 'writing', label: 'Đọc & Viết', icon: '✍️' }
+    ];
+
+    function renderNavigation() {
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+
+      desktopNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = appState.activeTab === item.id;
+        return `
+          <button onclick="switchTab('${item.id}')"
+            class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+              active ? 'bg-coral-500 text-white shadow-sm' : 'text-ink-700 hover:bg-cream-100'
+            }">
+            <span class="text-lg">${item.icon}</span>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      mobileNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = appState.activeTab === item.id;
+        return `
+          <button onclick="switchTab('${item.id}')"
+            class="flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all cursor-pointer ${
+              active ? 'text-coral-600 font-semibold' : 'text-ink-500'
+            }">
+            <span class="text-xl leading-none mb-1">${item.icon}</span>
+            <span class="text-[10px] leading-tight">${item.label.split(' ')[0]}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateHeaderStats() {
+      const sXp = document.getElementById('sidebar-xp');
+      const sStreak = document.getElementById('sidebar-streak');
+      const mXp = document.getElementById('mobile-header-xp');
+      if (sXp) sXp.textContent = `${appState.xp} XP`;
+      if (sStreak) sStreak.textContent = `🔥 ${appState.streak} ngày`;
+      if (mXp) mXp.textContent = `${appState.xp} XP • 🔥 ${appState.streak} ngày`;
+    }
+
+    function updateGlobalControlUI() {
+      const btnPinyin = document.getElementById('btn-toggle-pinyin');
+      const dot = document.getElementById('pinyin-dot');
+      const label = document.getElementById('pinyin-label');
+      if (appState.showPinyin) {
+        btnPinyin.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer bg-coral-50 border-coral-200 text-coral-700';
+        dot.className = 'w-2 h-2 rounded-full bg-coral-500';
+        label.textContent = 'Bật';
+      } else {
+        btnPinyin.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer bg-cream-100 border-cream-200 text-ink-500';
+        dot.className = 'w-2 h-2 rounded-full bg-ink-500';
+        label.textContent = 'Tắt';
+      }
+
+      const btnSlow = document.getElementById('btn-speed-slow');
+      const btnNormal = document.getElementById('btn-speed-normal');
+      if (appState.speechRate === 0.75) {
+        btnSlow.className = 'px-2.5 py-1 rounded-lg transition-all cursor-pointer bg-white text-coral-600 shadow-sm font-semibold';
+        btnNormal.className = 'px-2.5 py-1 rounded-lg transition-all cursor-pointer text-ink-500 hover:text-ink-900';
+      } else {
+        btnNormal.className = 'px-2.5 py-1 rounded-lg transition-all cursor-pointer bg-white text-coral-600 shadow-sm font-semibold';
+        btnSlow.className = 'px-2.5 py-1 rounded-lg transition-all cursor-pointer text-ink-500 hover:text-ink-900';
+      }
+    }
+
+    function togglePinyin() {
+      appState.showPinyin = !appState.showPinyin;
+      saveState();
+      updateGlobalControlUI();
+      renderCurrentTab();
+    }
+
+    function setSpeechRate(rate) {
+      appState.speechRate = rate;
+      saveState();
+      updateGlobalControlUI();
+      showToast(`Tốc độ đọc: ${rate === 0.75 ? '0.75x (Chậm)' : '1.0x (Chuẩn)'}`);
+    }
+
+    function switchTab(tabId) {
+      stopSpeech();
+      appState.activeTab = tabId;
+      const item = NAV_ITEMS.find(i => i.id === tabId);
+      document.getElementById('header-title').textContent = item ? item.label : 'HoaNgữ Công Sở';
+      renderNavigation();
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCurrentTab() {
+      const container = document.getElementById('app-content');
+      if (appState.activeTab === 'dashboard') renderDashboard(container);
+      else if (appState.activeTab === 'vocab') renderVocabTab(container);
+      else if (appState.activeTab === 'listening') renderListeningTab(container);
+      else if (appState.activeTab === 'speaking') renderSpeakingTab(container);
+      else if (appState.activeTab === 'writing') renderWritingTab(container);
+    }
+
+    /* =========================================================================
+       5. TAB 1: TỔNG QUAN (DASHBOARD)
+       ========================================================================= */
+
+    function renderDashboard(container) {
+      const totalVocab = VOCAB_DATA.length;
+      const masteredCount = appState.masteredIds.length;
+      const overallPct = Math.round((masteredCount / totalVocab) * 100);
+
+      const topicStats = TOPICS.map(t => {
+        const items = VOCAB_DATA.filter(v => v.topic === t.id);
+        const done = items.filter(v => appState.masteredIds.includes(v.id)).length;
+        const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+        return { ...t, total: items.length, done, pct };
+      });
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- Hero Welcome Card -->
+          <div class="bg-gradient-to-br from-coral-500 to-coral-600 rounded-3xl p-6 md:p-8 text-white shadow-md relative overflow-hidden">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-semibold mb-3">
+                  Lộ trình HSK 1-2 → HSK 3-4 Công sở
+                </span>
+                <h2 class="text-2xl md:text-3xl font-bold mb-2">Chào bạn! Hôm nay học gì nào?</h2>
+                <p class="text-coral-100 text-sm md:text-base max-w-xl">
+                  Luyện tập mỗi ngày 15 phút với từ vựng và hội thoại thực tế về Văn phòng, Kế toán & Sản xuất.
+                </p>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-3 shrink-0">
+                <button onclick="startQuickReview()"
+                  class="px-5 py-3 rounded-2xl bg-white text-coral-600 font-bold text-sm shadow-sm hover:bg-coral-50 transition-all cursor-pointer flex items-center justify-center gap-2">
+                  <span>⚡</span> Ôn tập nhanh hôm nay
+                </button>
+              </div>
+            </div>
+            <!-- Decorative Chinese char -->
+            <div class="font-zh font-bold text-[140px] text-white/10 absolute -right-4 -bottom-10 select-none pointer-events-none">
+              学
+            </div>
+          </div>
+
+          <!-- Key Metrics -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-cream-200 shadow-sm">
+              <div class="text-xs text-ink-500 mb-1">Tổng điểm XP</div>
+              <div class="text-2xl font-bold text-coral-600">${appState.xp} <span class="text-sm font-medium">XP</span></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-cream-200 shadow-sm">
+              <div class="text-xs text-ink-500 mb-1">Từ & Ngữ pháp đã thuộc</div>
+              <div class="text-2xl font-bold text-ink-900">${masteredCount}<span class="text-sm text-ink-500 font-normal">/${totalVocab}</span></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-cream-200 shadow-sm">
+              <div class="text-xs text-ink-500 mb-1">Hội thoại hoàn thành</div>
+              <div class="text-2xl font-bold text-ink-900">${appState.completedDialogues.length}<span class="text-sm text-ink-500 font-normal">/${DIALOGUES_DATA.length}</span></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-cream-200 shadow-sm">
+              <div class="text-xs text-ink-500 mb-1">Chuỗi ngày học</div>
+              <div class="text-2xl font-bold text-amber-600">🔥 ${appState.streak} ngày</div>
+            </div>
+          </div>
+
+          <!-- Progress by Department / Topic -->
+          <div class="bg-white rounded-3xl p-6 border border-cream-200 shadow-sm">
+            <div class="flex items-center justify-between mb-5">
+              <div>
+                <h3 class="font-bold text-base text-ink-900">Tiến độ theo chuyên ngành</h3>
+                <p class="text-xs text-ink-500">Hoàn thành tổng thể: ${overallPct}%</p>
+              </div>
+              <button onclick="switchTab('vocab')" class="text-xs font-semibold text-coral-600 hover:underline cursor-pointer">
+                Học từ vựng →
+              </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${topicStats.map(t => `
+                <div onclick="openTopicVocab('${t.id}')" class="p-4 rounded-2xl border border-cream-200 hover:border-coral-300 bg-cream-50/50 transition-all cursor-pointer">
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2.5">
+                      <span class="text-xl">${t.icon}</span>
+                      <span class="font-semibold text-sm text-ink-900">${t.fullName}</span>
+                    </div>
+                    <span class="text-xs font-bold text-coral-600">${t.done}/${t.total}</span>
+                  </div>
+                  <div class="w-full bg-cream-200 h-2 rounded-full overflow-hidden">
+                    <div class="bg-coral-500 h-2 rounded-full transition-all duration-500" style="width: ${t.pct}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Quick Access 4 Skills -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <button onclick="switchTab('listening')" class="text-left bg-white p-5 rounded-2xl border border-cream-200 hover:border-coral-300 shadow-sm transition-all cursor-pointer">
+              <div class="text-2xl mb-2">🎧</div>
+              <div class="font-bold text-sm text-ink-900 mb-1">Nghe & Hội thoại thực tế</div>
+              <p class="text-xs text-ink-500">4 tình huống Kế toán, Sản xuất & Văn phòng kèm bài tập Nghe-Hiểu.</p>
+            </button>
+            <button onclick="switchTab('speaking')" class="text-left bg-white p-5 rounded-2xl border border-cream-200 hover:border-coral-300 shadow-sm transition-all cursor-pointer">
+              <div class="text-2xl mb-2">🎙️</div>
+              <div class="font-bold text-sm text-ink-900 mb-1">Luyện Nói & Shadowing</div>
+              <p class="text-xs text-ink-500">Đọc theo mẫu câu công sở và chấm điểm phát âm bằng Micro.</p>
+            </button>
+            <button onclick="switchTab('writing')" class="text-left bg-white p-5 rounded-2xl border border-cream-200 hover:border-coral-300 shadow-sm transition-all cursor-pointer">
+              <div class="text-2xl mb-2">✍️</div>
+              <div class="font-bold text-sm text-ink-900 mb-1">Sắp xếp câu & Tập viết</div>
+              <p class="text-xs text-ink-500">Ghép câu ngữ pháp HSK 3-4 và tập viết Hán tự trên ô điền tự.</p>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function openTopicVocab(topicId) {
+      appState.vocabTopic = topicId;
+      appState.vocabMode = 'flashcard';
+      appState.flashcardIndex = 0;
+      appState.isCardFlipped = false;
+      switchTab('vocab');
+    }
+
+    function startQuickReview() {
+      appState.vocabTopic = 'all';
+      appState.vocabMode = 'quiz';
+      switchTab('vocab');
+    }
+
+    /* =========================================================================
+       6. TAB 2: TỪ VỰNG (FLASHCARD LẬT THẺ & QUIZ NHANH)
+       ========================================================================= */
+
+    let quizState = {
+      questions: [],
+      currentIdx: 0,
+      score: 0,
+      answered: false,
+      selectedOption: null
+    };
+
+    function getFilteredVocab() {
+      if (appState.vocabTopic === 'all') return VOCAB_DATA;
+      return VOCAB_DATA.filter(v => v.topic === appState.vocabTopic);
+    }
+
+    function renderVocabTab(container) {
+      const filtered = getFilteredVocab();
+      if (appState.flashcardIndex >= filtered.length) appState.flashcardIndex = 0;
+
+      const filterPills = [
+        { id: 'all', name: 'Tất cả', icon: '✨' },
+        ...TOPICS
+      ].map(t => {
+        const active = appState.vocabTopic === t.id;
+        return `
+          <button onclick="setVocabTopic('${t.id}')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all cursor-pointer border ${
+              active ? 'bg-coral-500 text-white border-coral-500 shadow-sm' : 'bg-white text-ink-700 border-cream-200 hover:bg-cream-100'
+            }">
+            ${t.icon} ${t.name}
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- Top Bar: Topic Filter + Mode Switch -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${filterPills}
+            </div>
+            <div class="flex items-center bg-cream-100 p-1 rounded-xl border border-cream-200 shrink-0 self-start sm:self-auto">
+              <button onclick="setVocabMode('flashcard')"
+                class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  appState.vocabMode === 'flashcard' ? 'bg-white text-coral-600 shadow-sm' : 'text-ink-500'
+                }">
+                🃏 Flashcard
+              </button>
+              <button onclick="setVocabMode('quiz')"
+                class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  appState.vocabMode === 'quiz' ? 'bg-white text-coral-600 shadow-sm' : 'text-ink-500'
+                }">
+                🎯 Quiz nhanh
+              </button>
+            </div>
+          </div>
+
+          <!-- Content Area -->
+          <div id="vocab-inner-content"></div>
+        </div>
+      `;
+
+      const inner = document.getElementById('vocab-inner-content');
+      if (appState.vocabMode === 'flashcard') {
+        renderFlashcardView(inner, filtered);
+      } else {
+        if (quizState.questions.length === 0) initQuiz(filtered);
+        renderQuizView(inner);
+      }
+    }
+
+    function setVocabTopic(topicId) {
+      appState.vocabTopic = topicId;
+      appState.flashcardIndex = 0;
+      appState.isCardFlipped = false;
+      quizState.questions = [];
+      renderCurrentTab();
+    }
+
+    function setVocabMode(mode) {
+      appState.vocabMode = mode;
+      if (mode === 'quiz') {
+        initQuiz(getFilteredVocab());
+      }
+      renderCurrentTab();
+    }
+
+    function renderFlashcardView(container, list) {
+      const card = list[appState.flashcardIndex];
+      const isMastered = appState.masteredIds.includes(card.id);
+      const topicObj = TOPICS.find(t => t.id === card.topic);
+
+      container.innerHTML = `
+        <div class="max-w-xl mx-auto space-y-5">
+          <!-- Counter & Status -->
+          <div class="flex items-center justify-between text-xs sm:text-sm text-ink-500">
+            <span>Thẻ <strong>${appState.flashcardIndex + 1}</strong> / ${list.length}</span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${isMastered ? 'bg-emerald-100 text-emerald-700' : 'bg-cream-200 text-ink-700'}">
+              ${isMastered ? '✅ Đã thuộc' : '⏳ Chưa thuộc'}
+            </span>
+          </div>
+
+          <!-- 3D Flip Card -->
+          <div class="perspective-1000 w-full h-80 sm:h-96 cursor-pointer" onclick="flipFlashcard()">
+            <div class="relative w-full h-full transition-transform duration-500 transform-style-3d ${appState.isCardFlipped ? 'rotate-y-180' : ''}">
+              
+              <!-- Front Side -->
+              <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border border-cream-200 shadow-md p-6 sm:p-8 flex flex-col justify-between items-center text-center">
+                <div class="w-full flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full text-xs font-semibold border ${topicObj.color}">
+                    ${topicObj.icon} ${topicObj.name}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg bg-cream-100 text-ink-700 text-xs font-bold">${card.hsk}</span>
+                </div>
+
+                <div class="my-auto space-y-3">
+                  <div class="font-zh font-bold ${card.hanzi.length > 5 ? 'text-2xl sm:text-3xl' : 'text-5xl sm:text-6xl'} text-ink-900 leading-snug">
+                    ${card.hanzi}
+                  </div>
+                  ${appState.showPinyin ? `<div class="text-lg sm:text-xl text-coral-600 font-medium">${card.pinyin}</div>` : `<div class="text-xs text-ink-500 italic">(Đang ẩn Pinyin)</div>`}
+                </div>
+
+                <div class="w-full flex items-center justify-between pt-4 border-t border-cream-100">
+                  <button onclick="event.stopPropagation(); speakChinese('${card.hanzi.replace(/'/g, "\\'")}')"
+                    class="px-4 py-2 rounded-xl bg-coral-50 text-coral-600 hover:bg-coral-100 text-sm font-semibold flex items-center gap-2 cursor-pointer">
+                    🔊 Nghe phát âm
+                  </button>
+                  <span class="text-xs text-ink-500">Chạm thẻ để lật ↻</span>
+                </div>
+              </div>
+
+              <!-- Back Side -->
+              <div class="absolute inset-0 backface-hidden rotate-y-180 bg-coral-50/40 bg-white rounded-3xl border-2 border-coral-200 shadow-md p-6 sm:p-8 flex flex-col justify-between">
+                <div class="flex items-center justify-between border-b border-cream-200 pb-3">
+                  <div>
+                    <span class="font-zh font-bold text-xl text-ink-900 mr-2">${card.hanzi}</span>
+                    ${appState.showPinyin ? `<span class="text-sm text-coral-600 font-medium">${card.pinyin}</span>` : ''}
+                  </div>
+                  <span class="text-xs font-bold text-coral-600">${card.hsk}</span>
+                </div>
+
+                <div class="my-auto space-y-4">
+                  <div>
+                    <div class="text-xs uppercase tracking-wider text-ink-500 font-semibold mb-1">Nghĩa tiếng Việt</div>
+                    <div class="text-lg sm:text-xl font-bold text-ink-900">${card.meaning}</div>
+                  </div>
+
+                  <div class="bg-cream-50 p-4 rounded-2xl border border-cream-200 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-semibold text-coral-600">Ví dụ thực tế công sở</span>
+                      <button onclick="event.stopPropagation(); speakChinese('${card.exampleHanzi.replace(/'/g, "\\'")}')"
+                        class="px-2.5 py-1 rounded-lg bg-white border border-cream-200 hover:border-coral-300 text-xs font-medium text-ink-700 cursor-pointer">
+                        🔊 Đọc câu
+                      </button>
+                    </div>
+                    <div class="font-zh text-base sm:text-lg font-medium text-ink-900">${card.exampleHanzi}</div>
+                    ${appState.showPinyin ? `<div class="text-xs sm:text-sm text-ink-500">${card.examplePinyin}</div>` : ''}
+                    <div class="text-xs sm:text-sm text-ink-700 pt-1">${card.exampleVi}</div>
+                  </div>
+                </div>
+
+                <div class="text-center text-xs text-ink-500">Chạm thẻ để quay lại mặt trước ↻</div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Action Buttons: Mastery & Navigation -->
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="markVocabStatus('${card.id}', false)"
+              class="py-3 px-4 rounded-2xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-sm transition-all cursor-pointer">
+              🔄 Cần ôn lại
+            </button>
+            <button onclick="markVocabStatus('${card.id}', true)"
+              class="py-3 px-4 rounded-2xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-sm transition-all cursor-pointer">
+              ✅ Đã thuộc (+10 XP)
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <button onclick="prevFlashcard(${list.length})"
+              class="px-5 py-2.5 rounded-xl bg-white border border-cream-200 hover:bg-cream-100 text-sm font-medium cursor-pointer">
+              ← Thẻ trước
+            </button>
+            <button onclick="nextFlashcard(${list.length})"
+              class="px-5 py-2.5 rounded-xl bg-ink-900 hover:bg-ink-700 text-white text-sm font-medium cursor-pointer">
+              Thẻ tiếp theo →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function flipFlashcard() {
+      appState.isCardFlipped = !appState.isCardFlipped;
+      renderCurrentTab();
+    }
+
+    function nextFlashcard(len) {
+      appState.flashcardIndex = (appState.flashcardIndex + 1) % len;
+      appState.isCardFlipped = false;
+      renderCurrentTab();
+    }
+
+    function prevFlashcard(len) {
+      appState.flashcardIndex = (appState.flashcardIndex - 1 + len) % len;
+      appState.isCardFlipped = false;
+      renderCurrentTab();
+    }
+
+    function markVocabStatus(id, mastered) {
+      const idx = appState.masteredIds.indexOf(id);
+      if (mastered && idx === -1) {
+        appState.masteredIds.push(id);
+        addXP(10, 'Đã thuộc thêm 1 từ mới!');
+      } else if (!mastered && idx !== -1) {
+        appState.masteredIds.splice(idx, 1);
+        saveState();
+        showToast('Đã đánh dấu cần ôn lại.');
+      } else if (mastered) {
+        showToast('Từ này bạn đã thuộc rồi, giỏi lắm!', 'success');
+      }
+      const list = getFilteredVocab();
+      nextFlashcard(list.length);
+    }
+
+    // --- QUIZ MODE ---
+    function initQuiz(pool) {
+      const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(8, pool.length));
+      quizState = {
+        questions: shuffled.map((item, i) => {
+          const isListeningQ = i % 2 === 1;
+          const wrongPool = VOCAB_DATA.filter(v => v.id !== item.id).sort(() => Math.random() - 0.5).slice(0, 3);
+          const options = [item, ...wrongPool].sort(() => Math.random() - 0.5);
+          return { item, isListeningQ, options };
+        }),
+        currentIdx: 0,
+        score: 0,
+        answered: false,
+        selectedOption: null
+      };
+    }
+
+    function renderQuizView(container) {
+      if (quizState.currentIdx >= quizState.questions.length) {
+        container.innerHTML = `
+          <div class="max-w-lg mx-auto bg-white rounded-3xl border border-cream-200 p-8 text-center shadow-sm space-y-4">
+            <div class="text-5xl">🎉</div>
+            <h3 class="text-2xl font-bold text-ink-900">Hoàn thành bài Quiz!</h3>
+            <p class="text-ink-700">Bạn trả lời đúng <strong class="text-coral-600 text-xl">${quizState.score}/${quizState.questions.length}</strong> câu.</p>
+            <div class="pt-4 flex justify-center gap-3">
+              <button onclick="setVocabMode('quiz')" class="px-6 py-3 rounded-2xl bg-coral-500 hover:bg-coral-600 text-white font-semibold text-sm cursor-pointer">
+                Làm lượt mới
+              </button>
+              <button onclick="setVocabMode('flashcard')" class="px-6 py-3 rounded-2xl bg-cream-100 hover:bg-cream-200 text-ink-900 font-semibold text-sm cursor-pointer">
+                Về Flashcard
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const q = quizState.questions[quizState.currentIdx];
+      container.innerHTML = `
+        <div class="max-w-xl mx-auto bg-white rounded-3xl border border-cream-200 p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex items-center justify-between text-xs sm:text-sm text-ink-500">
+            <span>Câu hỏi <strong>${quizState.currentIdx + 1}</strong> / ${quizState.questions.length}</span>
+            <span class="font-semibold text-coral-600">Điểm: ${quizState.score}</span>
+          </div>
+
+          <div class="text-center py-4 space-y-3">
+            ${q.isListeningQ ? `
+              <div class="text-xs font-semibold uppercase tracking-wider text-coral-600">Nghe âm thanh và chọn chữ Hán đúng</div>
+              <button onclick="speakChinese('${q.item.hanzi.replace(/'/g, "\\'")}')"
+                class="mx-auto w-20 h-20 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-3xl flex items-center justify-center shadow-md transition-transform active:scale-95 cursor-pointer">
+                🔊
+              </button>
+              <p class="text-xs text-ink-500">Bấm vào loa để nghe lại</p>
+            ` : `
+              <div class="text-xs font-semibold uppercase tracking-wider text-coral-600">Chọn nghĩa tiếng Việt đúng</div>
+              <div class="font-zh font-bold text-4xl sm:text-5xl text-ink-900">${q.item.hanzi}</div>
+              ${appState.showPinyin ? `<div class="text-base text-coral-600 font-medium">${q.item.pinyin}</div>` : ''}
+              <button onclick="speakChinese('${q.item.hanzi.replace(/'/g, "\\'")}')"
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-cream-100 text-xs font-medium text-ink-700 hover:bg-cream-200 cursor-pointer">
+                🔊 Nghe
+              </button>
+            `}
+          </div>
+
+          <div class="grid grid-cols-1 gap-3">
+            ${q.options.map(opt => {
+              let btnStyle = 'bg-cream-50 border-cream-200 hover:border-coral-300 text-ink-900';
+              if (quizState.answered) {
+                if (opt.id === q.item.id) btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold';
+                else if (opt.id === quizState.selectedOption) btnStyle = 'bg-rose-50 border-rose-500 text-rose-900';
+                else btnStyle = 'bg-cream-50 border-cream-200 opacity-60';
+              }
+              return `
+                <button ${quizState.answered ? 'disabled' : ''} onclick="answerQuiz('${opt.id}')"
+                  class="p-4 rounded-2xl border-2 text-left transition-all cursor-pointer flex items-center justify-between ${btnStyle}">
+                  <span class="${q.isListeningQ ? 'font-zh text-xl font-bold' : 'text-sm sm:text-base'}">
+                    ${q.isListeningQ ? opt.hanzi : opt.meaning}
+                  </span>
+                  ${q.isListeningQ && quizState.answered ? `<span class="text-xs text-ink-500">${opt.meaning}</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${quizState.answered ? `
+            <div class="pt-2 flex justify-end">
+              <button onclick="nextQuizQuestion()" class="px-6 py-3 rounded-xl bg-ink-900 hover:bg-ink-700 text-white text-sm font-semibold cursor-pointer">
+                Câu tiếp theo →
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      // Auto-play audio for listening questions when first shown
+      if (q.isListeningQ && !quizState.answered) {
+        setTimeout(() => speakChinese(q.item.hanzi), 250);
+      }
+    }
+
+    function answerQuiz(optionId) {
+      if (quizState.answered) return;
+      const q = quizState.questions[quizState.currentIdx];
+      quizState.answered = true;
+      quizState.selectedOption = optionId;
+      if (optionId === q.item.id) {
+        quizState.score += 1;
+        addXP(5, 'Chính xác!');
+      } else {
+        showToast('Chưa đúng rồi, xem đáp án màu xanh nhé!', 'error');
+      }
+      renderCurrentTab();
+    }
+
+    function nextQuizQuestion() {
+      quizState.currentIdx += 1;
+      quizState.answered = false;
+      quizState.selectedOption = null;
+      renderCurrentTab();
+    }
+
+    /* =========================================================================
+       7. TAB 3: NGHE & HỘI THOẠI THỰC TẾ (LISTENING & DIALOGUES)
+       ========================================================================= */
+
+    let dialogueAnswers = {}; // { 'd1_0': 1 }
+    let dialogueChecked = {}; // { 'd1': true }
+
+    function renderListeningTab(container) {
+      const currentD = DIALOGUES_DATA.find(d => d.id === appState.activeDialogueId) || DIALOGUES_DATA[0];
+      const isCompleted = appState.completedDialogues.includes(currentD.id);
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- Dialogue Selector Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            ${DIALOGUES_DATA.map(d => {
+              const active = d.id === currentD.id;
+              const done = appState.completedDialogues.includes(d.id);
+              return `
+                <button onclick="selectDialogue('${d.id}')"
+                  class="text-left p-4 rounded-2xl border transition-all cursor-pointer ${
+                    active ? 'bg-coral-500 text-white border-coral-500 shadow-sm' : 'bg-white border-cream-200 hover:border-coral-300 text-ink-900'
+                  }">
+                  <div class="flex items-center justify-between text-xs mb-1 ${active ? 'text-coral-100' : 'text-ink-500'}">
+                    <span>${d.level}</span>
+                    <span>${done ? '✅ Đã xong' : '🎧 Nghe'}</span>
+                  </div>
+                  <div class="font-bold text-sm leading-snug mb-1">${d.title}</div>
+                  <div class="text-xs ${active ? 'text-coral-100' : 'text-ink-500'}">${d.subtitle}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Active Dialogue Player -->
+          <div class="bg-white rounded-3xl border border-cream-200 shadow-sm overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-cream-100 flex flex-wrap items-center justify-between gap-4 bg-cream-50/50">
+              <div>
+                <h3 class="font-bold text-lg text-ink-900">${currentD.title}</h3>
+                <p class="text-xs text-ink-500">${currentD.subtitle} • ${currentD.lines.length} câu hội thoại</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="togglePlayAllDialogue('${currentD.id}')"
+                  class="px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all cursor-pointer flex items-center gap-2 ${
+                    isPlayingDialogue ? 'bg-rose-600 text-white' : 'bg-coral-500 hover:bg-coral-600 text-white'
+                  }">
+                  ${isPlayingDialogue ? '⏹ Dừng đọc' : '▶️ Nghe cả đoạn'}
+                </button>
+                <button onclick="toggleDialogueVi()"
+                  class="px-3.5 py-2.5 rounded-xl border border-cream-200 bg-white hover:bg-cream-100 text-xs sm:text-sm font-medium text-ink-700 cursor-pointer">
+                  ${appState.showDialogueVi ? '🙈 Ẩn dịch Việt' : '👁️ Hiện dịch Việt'}
+                </button>
+              </div>
+            </div>
+
+            <!-- Dialogue Lines -->
+            <div class="p-5 sm:p-6 space-y-4">
+              ${currentD.lines.map((line, idx) => {
+                const isSpeakingThis = isPlayingDialogue && currentPlayingLineIdx === idx;
+                return `
+                  <div id="dline-${idx}" class="p-4 rounded-2xl border transition-all ${
+                    isSpeakingThis ? 'bg-coral-50 border-coral-400 shadow-sm' : 'bg-cream-50/50 border-cream-200'
+                  }">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="space-y-1 flex-1">
+                        <div class="text-xs font-bold text-coral-600">${line.speaker}</div>
+                        <div class="font-zh text-base sm:text-lg font-medium text-ink-900 leading-relaxed">${line.hanzi}</div>
+                        ${appState.showPinyin ? `<div class="text-xs sm:text-sm text-ink-500">${line.pinyin}</div>` : ''}
+                        ${appState.showDialogueVi ? `<div class="text-xs sm:text-sm text-ink-700 pt-1 border-t border-cream-200/70 mt-1.5">${line.vi}</div>` : ''}
+                      </div>
+                      <button onclick="playSingleLine('${line.hanzi.replace(/'/g, "\\'")}', ${idx})"
+                        class="w-10 h-10 rounded-xl bg-white border border-cream-200 hover:border-coral-300 flex items-center justify-center shrink-0 cursor-pointer text-base">
+                        🔊
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Listening Comprehension Questions -->
+          <div class="bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 shadow-sm space-y-5">
+            <div class="flex items-center justify-between">
+              <h4 class="font-bold text-base text-ink-900">📝 Bài tập Nghe - Hiểu (3 câu)</h4>
+              ${isCompleted ? '<span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">✅ Đã hoàn thành</span>' : ''}
+            </div>
+
+            <div class="space-y-5">
+              ${currentD.questions.map((q, qIdx) => {
+                const key = `${currentD.id}_${qIdx}`;
+                const chosen = dialogueAnswers[key];
+                const checked = dialogueChecked[currentD.id];
+                return `
+                  <div class="space-y-2.5">
+                    <div class="font-semibold text-sm text-ink-900">${qIdx + 1}. ${q.q}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      ${q.options.map((opt, oIdx) => {
+                        let cls = 'bg-cream-50 border-cream-200 hover:border-coral-300 text-ink-700';
+                        if (checked) {
+                          if (oIdx === q.answer) cls = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold';
+                          else if (chosen === oIdx) cls = 'bg-rose-50 border-rose-500 text-rose-900';
+                        } else if (chosen === oIdx) {
+                          cls = 'bg-coral-50 border-coral-500 text-coral-800 font-semibold';
+                        }
+                        return `
+                          <button onclick="selectDialogueAnswer('${key}', ${oIdx})"
+                            class="p-3 rounded-xl border text-left text-xs sm:text-sm transition-all cursor-pointer ${cls}">
+                            ${opt}
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="pt-2 flex items-center gap-3">
+              <button onclick="checkDialogueQuiz('${currentD.id}')"
+                class="px-6 py-2.5 rounded-xl bg-coral-500 hover:bg-coral-600 text-white font-semibold text-sm cursor-pointer">
+                Kiểm tra đáp án
+              </button>
+              ${dialogueChecked[currentD.id] ? `
+                <button onclick="resetDialogueQuiz('${currentD.id}')"
+                  class="px-4 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-ink-700 font-medium text-sm cursor-pointer">
+                  Làm lại
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectDialogue(id) {
+      stopSpeech();
+      appState.activeDialogueId = id;
+      renderCurrentTab();
+    }
+
+    function toggleDialogueVi() {
+      appState.showDialogueVi = !appState.showDialogueVi;
+      renderCurrentTab();
+    }
+
+    function playSingleLine(text, idx) {
+      stopSpeech();
+      speakChinese(text);
+    }
+
+    function togglePlayAllDialogue(dialogueId) {
+      if (isPlayingDialogue) {
+        stopSpeech();
+        renderCurrentTab();
+        return;
+      }
+      const d = DIALOGUES_DATA.find(x => x.id === dialogueId);
+      if (!d) return;
+      isPlayingDialogue = true;
+      currentPlayingLineIdx = 0;
+
+      function playNext() {
+        if (!isPlayingDialogue || currentPlayingLineIdx >= d.lines.length) {
+          isPlayingDialogue = false;
+          currentPlayingLineIdx = -1;
+          renderCurrentTab();
+          return;
+        }
+        renderCurrentTab();
+        const line = d.lines[currentPlayingLineIdx];
+        speakChinese(line.hanzi, () => {
+          if (!isPlayingDialogue) return;
+          currentPlayingLineIdx += 1;
+          setTimeout(playNext, 450);
+        });
+      }
+      playNext();
+    }
+
+    function selectDialogueAnswer(key, optionIdx) {
+      const dId = key.split('_')[0];
+      if (dialogueChecked[dId]) return;
+      dialogueAnswers[key] = optionIdx;
+      renderCurrentTab();
+    }
+
+    function checkDialogueQuiz(dId) {
+      const d = DIALOGUES_DATA.find(x => x.id === dId);
+      let correct = 0;
+      d.questions.forEach((q, idx) => {
+        if (dialogueAnswers[`${dId}_${idx}`] === q.answer) correct += 1;
+      });
+      dialogueChecked[dId] = true;
+      if (correct === d.questions.length) {
+        if (!appState.completedDialogues.includes(dId)) {
+          appState.completedDialogues.push(dId);
+          addXP(25, 'Hoàn thành xuất sắc bài hội thoại!');
+        } else {
+          showToast('Tuyệt vời! Bạn trả lời đúng 3/3 câu.', 'success');
+        }
+      } else {
+        showToast(`Bạn trả lời đúng ${correct}/${d.questions.length} câu. Hãy nghe lại nhé!`, 'info');
+      }
+      renderCurrentTab();
+    }
+
+    function resetDialogueQuiz(dId) {
+      const d = DIALOGUES_DATA.find(x => x.id === dId);
+      d.questions.forEach((_, idx) => delete dialogueAnswers[`${dId}_${idx}`]);
+      dialogueChecked[dId] = false;
+      renderCurrentTab();
+    }
+
+    /* =========================================================================
+       8. TAB 4: LUYỆN NÓI (SPEAKING & SHADOWING - WEB SPEECH RECOGNITION)
+       ========================================================================= */
+
+    let speechRecognitionSupported = ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
+    let activeRecognition = null;
+    let recordingSentenceId = null;
+    let speakingResults = {}; // { s1: { transcript, score, chars } }
+
+    function renderSpeakingTab(container) {
+      const filtered = appState.speakingTopic === 'all'
+        ? SPEAKING_DATA
+        : SPEAKING_DATA.filter(s => s.topic === appState.speakingTopic);
+
+      const topicPills = [
+        { id: 'all', name: 'Tất cả', icon: '✨' },
+        ...TOPICS.filter(t => t.id !== 'grammar')
+      ].map(t => {
+        const active = appState.speakingTopic === t.id;
+        return `
+          <button onclick="setSpeakingTopic('${t.id}')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all cursor-pointer border ${
+              active ? 'bg-coral-500 text-white border-coral-500 shadow-sm' : 'bg-white text-ink-700 border-cream-200 hover:bg-cream-100'
+            }">
+            ${t.icon} ${t.name}
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+              ${topicPills}
+            </div>
+          </div>
+
+          ${!speechRecognitionSupported ? `
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm">
+              <strong>Lưu ý:</strong> Trình duyệt hiện tại chưa hỗ trợ nhận diện giọng nói trực tiếp (Micro). Bạn vẫn có thể nghe mẫu và sử dụng <strong>Chế độ tự đánh giá Shadowing</strong> bên dưới nhé! (Khuyên dùng Chrome/Edge trên máy tính hoặc Android để dùng Micro).
+            </div>
+          ` : `
+            <div class="p-4 rounded-2xl bg-coral-50 border border-coral-100 text-coral-800 text-xs sm:text-sm">
+              💡 <strong>Mẹo luyện nói:</strong> Bấm <strong>🔊 Nghe mẫu</strong> (có thể chọn tốc độ 0.75x ở góc trên), sau đó bấm <strong>🎙️ Nói theo</strong> để hệ thống chấm điểm phát âm tiếng Trung (zh-CN).
+            </div>
+          `}
+
+          <div class="space-y-4">
+            ${filtered.map(item => {
+              const isRec = recordingSentenceId === item.id;
+              const res = speakingResults[item.id];
+              return `
+                <div class="bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 shadow-sm space-y-4">
+                  <div class="space-y-1.5">
+                    <div class="font-zh text-xl sm:text-2xl font-bold text-ink-900 leading-snug">${item.hanzi}</div>
+                    ${appState.showPinyin ? `<div class="text-sm text-coral-600 font-medium">${item.pinyin}</div>` : ''}
+                    <div class="text-sm text-ink-700">${item.vi}</div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-3 pt-2">
+                    <button onclick="speakChinese('${item.hanzi.replace(/'/g, "\\'")}')"
+                      class="px-4 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-ink-900 font-semibold text-xs sm:text-sm cursor-pointer flex items-center gap-2">
+                      🔊 Nghe mẫu
+                    </button>
+
+                    ${speechRecognitionSupported ? `
+                      <button onclick="toggleRecording('${item.id}', '${item.hanzi.replace(/'/g, "\\'")}')"
+                        class="px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm cursor-pointer flex items-center gap-2 transition-all ${
+                          isRec ? 'bg-rose-600 text-white mic-recording' : 'bg-coral-500 hover:bg-coral-600 text-white'
+                        }">
+                        ${isRec ? '⏹ Đang nghe... (Bấm để dừng)' : '🎙️ Nói theo (Chấm điểm)'}
+                      </button>
+                    ` : `
+                      <button onclick="selfRateShadowing('${item.id}', true)"
+                        class="px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs sm:text-sm cursor-pointer">
+                        👍 Đọc tốt (+10 XP)
+                      </button>
+                      <button onclick="selfRateShadowing('${item.id}', false)"
+                        class="px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 font-semibold text-xs sm:text-sm cursor-pointer">
+                        🔄 Cần luyện thêm
+                      </button>
+                    `}
+                  </div>
+
+                  ${res ? `
+                    <div class="p-4 rounded-2xl bg-cream-50 border border-cream-200 space-y-2">
+                      <div class="flex items-center justify-between text-xs sm:text-sm">
+                        <span class="text-ink-500">Bạn vừa nói: <strong class="font-zh text-ink-900 text-base">${res.transcript}</strong></span>
+                        <span class="px-2.5 py-1 rounded-full font-bold ${
+                          res.score >= 80 ? 'bg-emerald-100 text-emerald-700' : res.score >= 50 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'
+                        }">
+                          Khớp ${res.score}%
+                        </span>
+                      </div>
+                      <div class="font-zh text-lg tracking-wide">
+                        ${res.chars.map(c => `<span class="${c.matched ? 'text-emerald-600 font-bold' : 'text-rose-500'}">${c.char}</span>`).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setSpeakingTopic(t) {
+      appState.speakingTopic = t;
+      renderCurrentTab();
+    }
+
+    function selfRateShadowing(id, isGood) {
+      if (isGood) {
+        addXP(10, 'Luyện Shadowing rất tốt!');
+      } else {
+        showToast('Hãy nghe lại tốc độ 0.75x và đọc theo nhé!');
+      }
+    }
+
+    function toggleRecording(id, targetHanzi) {
+      if (recordingSentenceId === id && activeRecognition) {
+        activeRecognition.stop();
+        recordingSentenceId = null;
+        renderCurrentTab();
+        return;
+      }
+
+      if (activeRecognition) {
+        try { activeRecognition.stop(); } catch (e) {}
+      }
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'zh-CN';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      activeRecognition = recognition;
+      recordingSentenceId = id;
+      renderCurrentTab();
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        const cleanTarget = targetHanzi.replace(/[，。？！、,.?!\s]/g, '');
+        const cleanSpoken = transcript.replace(/[，。？！、,.?!\s]/g, '');
+
+        let matchCount = 0;
+        const chars = cleanTarget.split('').map(ch => {
+          const matched = cleanSpoken.includes(ch);
+          if (matched) matchCount += 1;
+          return { char: ch, matched };
+        });
+
+        const score = cleanTarget.length ? Math.round((matchCount / cleanTarget.length) * 100) : 0;
+        speakingResults[id] = { transcript, score, chars };
+        if (score >= 70) {
+          addXP(15, `Phát âm chuẩn ${score}%!`);
+        } else {
+          showToast(`Khớp ${score}%. Thử nói chậm và rõ hơn nhé!`);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error === 'not-allowed') {
+          showToast('Vui lòng cấp quyền Micro cho trình duyệt để luyện nói.', 'error');
+        } else {
+          showToast('Chưa nghe rõ giọng nói, bạn hãy thử lại nhé.', 'error');
+        }
+      };
+
+      recognition.onend = () => {
+        recordingSentenceId = null;
+        activeRecognition = null;
+        renderCurrentTab();
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        recordingSentenceId = null;
+        showToast('Không thể khởi động Micro.', 'error');
+        renderCurrentTab();
+      }
+    }
+
+    /* =========================================================================
+       9. TAB 5: ĐỌC & VIẾT (SẮP XẾP CÂU HSK 3-4 & TẬP VIẾT HÁN TỰ CANVAS)
+       ========================================================================= */
+
+    let puzzleUserTokens = [];
+    let puzzleBankTokens = [];
+    let puzzleCheckedStatus = null; // null | 'correct' | 'wrong'
+    let showCanvasWatermark = true;
+
+    function initPuzzleState() {
+      const p = SENTENCE_PUZZLES[appState.puzzleIndex];
+      puzzleUserTokens = [];
+      puzzleBankTokens = p.tokens.map((t, idx) => ({ id: idx, text: t })).sort(() => Math.random() - 0.5);
+      puzzleCheckedStatus = null;
+    }
+
+    function renderWritingTab(container) {
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- Mode Switch -->
+          <div class="flex items-center bg-cream-100 p-1 rounded-xl border border-cream-200 w-fit">
+            <button onclick="setWritingMode('puzzle')"
+              class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                appState.writingMode === 'puzzle' ? 'bg-white text-coral-600 shadow-sm' : 'text-ink-500'
+              }">
+              🧩 Sắp xếp câu (HSK 3-4)
+            </button>
+            <button onclick="setWritingMode('canvas')"
+              class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                appState.writingMode === 'canvas' ? 'bg-white text-coral-600 shadow-sm' : 'text-ink-500'
+              }">
+              🖌️ Tập viết Hán tự
+            </button>
+          </div>
+
+          <div id="writing-inner-content"></div>
+        </div>
+      `;
+
+      const inner = document.getElementById('writing-inner-content');
+      if (appState.writingMode === 'puzzle') {
+        if (puzzleBankTokens.length === 0 && puzzleUserTokens.length === 0) initPuzzleState();
+        renderPuzzleView(inner);
+      } else {
+        renderCanvasView(inner);
+      }
+    }
+
+    function setWritingMode(mode) {
+      appState.writingMode = mode;
+      renderCurrentTab();
+    }
+
+    function renderPuzzleView(container) {
+      const p = SENTENCE_PUZZLES[appState.puzzleIndex];
+      container.innerHTML = `
+        <div class="max-w-2xl mx-auto bg-white rounded-3xl border border-cream-200 p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex items-center justify-between text-xs sm:text-sm text-ink-500">
+            <span>Bài tập <strong>${appState.puzzleIndex + 1}</strong> / ${SENTENCE_PUZZLES.length}</span>
+            <span class="text-coral-600 font-semibold">Ghép từ thành câu hoàn chỉnh</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-cream-50 border border-cream-200">
+            <div class="text-xs text-ink-500 mb-1">Dịch sang tiếng Trung:</div>
+            <div class="font-bold text-base sm:text-lg text-ink-900">${p.vi}</div>
+          </div>
+
+          <!-- Answer Drop Area -->
+          <div class="min-h-[76px] p-4 rounded-2xl border-2 border-dashed ${
+            puzzleCheckedStatus === 'correct' ? 'border-emerald-400 bg-emerald-50/50'
+            : puzzleCheckedStatus === 'wrong' ? 'border-rose-400 bg-rose-50/50'
+            : 'border-cream-200 bg-cream-50/30'
+          } flex flex-wrap gap-2 items-center">
+            ${puzzleUserTokens.length === 0 ? '<span class="text-xs text-ink-500 italic">Bấm vào các khối từ bên dưới để ghép câu...</span>' : ''}
+            ${puzzleUserTokens.map((t, idx) => `
+              <button onclick="removePuzzleToken(${idx})"
+                class="px-3.5 py-2 rounded-xl bg-white border border-coral-300 shadow-sm font-zh text-base sm:text-lg font-medium text-ink-900 hover:bg-coral-50 cursor-pointer">
+                ${t.text}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Word Bank -->
+          <div class="flex flex-wrap gap-2.5">
+            ${puzzleBankTokens.map((t, idx) => `
+              <button onclick="addPuzzleToken(${idx})"
+                class="px-3.5 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 border border-cream-200 font-zh text-base sm:text-lg font-medium text-ink-900 transition-all cursor-pointer">
+                ${t.text}
+              </button>
+            `).join('')}
+          </div>
+
+          ${puzzleCheckedStatus ? `
+            <div class="p-4 rounded-2xl text-sm ${
+              puzzleCheckedStatus === 'correct' ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'
+            }">
+              <div class="font-bold mb-1">${puzzleCheckedStatus === 'correct' ? '✅ Chính xác!' : '❌ Chưa đúng thứ tự!'}</div>
+              <div class="font-zh text-base mb-1">Đáp án: <strong>${p.tokens.join('')}</strong></div>
+              <div class="text-xs opacity-90">${p.grammarNote}</div>
+            </div>
+          ` : ''}
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <div class="flex gap-2">
+              <button onclick="checkPuzzleAnswer()"
+                class="px-5 py-2.5 rounded-xl bg-coral-500 hover:bg-coral-600 text-white font-semibold text-sm cursor-pointer">
+                Kiểm tra
+              </button>
+              <button onclick="resetCurrentPuzzle()"
+                class="px-4 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-ink-700 font-medium text-sm cursor-pointer">
+                Xếp lại
+              </button>
+            </div>
+            <button onclick="nextPuzzle()"
+              class="px-5 py-2.5 rounded-xl bg-ink-900 hover:bg-ink-700 text-white font-semibold text-sm cursor-pointer">
+              Câu tiếp theo →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function addPuzzleToken(bankIdx) {
+      if (puzzleCheckedStatus === 'correct') return;
+      const [token] = puzzleBankTokens.splice(bankIdx, 1);
+      puzzleUserTokens.push(token);
+      puzzleCheckedStatus = null;
+      renderCurrentTab();
+    }
+
+    function removePuzzleToken(userIdx) {
+      if (puzzleCheckedStatus === 'correct') return;
+      const [token] = puzzleUserTokens.splice(userIdx, 1);
+      puzzleBankTokens.push(token);
+      puzzleCheckedStatus = null;
+      renderCurrentTab();
+    }
+
+    function checkPuzzleAnswer() {
+      const p = SENTENCE_PUZZLES[appState.puzzleIndex];
+      const userStr = puzzleUserTokens.map(t => t.text).join('');
+      const targetStr = p.tokens.join('');
+      if (userStr === targetStr) {
+        puzzleCheckedStatus = 'correct';
+        speakChinese(targetStr);
+        if (!appState.completedPuzzles.includes(p.id)) {
+          appState.completedPuzzles.push(p.id);
+          addXP(15, 'Sắp xếp câu chuẩn ngữ pháp!');
+        }
+      } else {
+        puzzleCheckedStatus = 'wrong';
+        showToast('Thứ tự chưa đúng, xem gợi ý ngữ pháp nhé!', 'error');
+      }
+      renderCurrentTab();
+    }
+
+    function resetCurrentPuzzle() {
+      initPuzzleState();
+      renderCurrentTab();
+    }
+
+    function nextPuzzle() {
+      appState.puzzleIndex = (appState.puzzleIndex + 1) % SENTENCE_PUZZLES.length;
+      initPuzzleState();
+      renderCurrentTab();
+    }
+
+    // --- HANZI WRITING CANVAS (田字格) ---
+    let isDrawing = false;
+    let canvasCtx = null;
+    let canvasEl = null;
+
+    function renderCanvasView(container) {
+      const item = HANZI_PRACTICE_LIST[appState.canvasCharIndex];
+      container.innerHTML = `
+        <div class="max-w-2xl mx-auto bg-white rounded-3xl border border-cream-200 p-5 sm:p-8 shadow-sm space-y-6">
+          <!-- Character Picker -->
+          <div>
+            <div class="text-xs font-semibold text-ink-500 mb-2">Chọn chữ Hán công sở để tập viết:</div>
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${HANZI_PRACTICE_LIST.map((h, idx) => `
+                <button onclick="selectCanvasChar(${idx})"
+                  class="w-11 h-11 rounded-xl font-zh text-xl font-bold shrink-0 border transition-all cursor-pointer ${
+                    idx === appState.canvasCharIndex ? 'bg-coral-500 text-white border-coral-500 shadow-sm' : 'bg-cream-50 text-ink-900 border-cream-200 hover:border-coral-300'
+                  }">
+                  ${h.char}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Info + Audio -->
+          <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-cream-50 border border-cream-200">
+            <div>
+              <div class="flex items-baseline gap-2.5">
+                <span class="font-zh text-3xl font-bold text-ink-900">${item.char}</span>
+                ${appState.showPinyin ? `<span class="text-base font-semibold text-coral-600">${item.pinyin}</span>` : ''}
+              </div>
+              <div class="text-xs sm:text-sm text-ink-700 mt-0.5">${item.meaning}</div>
+            </div>
+            <button onclick="speakChinese('${item.char}')"
+              class="px-4 py-2 rounded-xl bg-white border border-cream-200 hover:border-coral-300 text-xs sm:text-sm font-semibold cursor-pointer">
+              🔊 Nghe phát âm
+            </button>
+          </div>
+
+          <!-- Responsive Canvas Wrapper -->
+          <div class="flex flex-col items-center space-y-4">
+            <div class="w-full max-w-[320px] aspect-square relative rounded-2xl overflow-hidden border-2 border-coral-300 bg-white shadow-inner">
+              <canvas id="hanzi-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              <button onclick="clearHanziCanvas()"
+                class="px-4 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-ink-900 text-xs sm:text-sm font-semibold cursor-pointer">
+                🧹 Xóa bảng
+              </button>
+              <button onclick="toggleCanvasWatermark()"
+                class="px-4 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-ink-900 text-xs sm:text-sm font-semibold cursor-pointer">
+                ${showCanvasWatermark ? '🙈 Ẩn chữ mẫu' : '👁️ Hiện chữ mẫu'}
+              </button>
+              <button onclick="selectCanvasChar((appState.canvasCharIndex + 1) % HANZI_PRACTICE_LIST.length)"
+                class="px-4 py-2 rounded-xl bg-coral-500 hover:bg-coral-600 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+                Chữ tiếp theo →
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      setTimeout(setupHanziCanvas, 20);
+    }
+
+    function selectCanvasChar(idx) {
+      appState.canvasCharIndex = idx;
+      renderCurrentTab();
+    }
+
+    function toggleCanvasWatermark() {
+      showCanvasWatermark = !showCanvasWatermark;
+      renderCurrentTab();
+    }
+
+    function setupHanziCanvas() {
+      canvasEl = document.getElementById('hanzi-canvas');
+      if (!canvasEl) return;
+      const rect = canvasEl.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvasEl.width = rect.width * dpr;
+      canvasEl.height = rect.height * dpr;
+      canvasCtx = canvasEl.getContext('2d');
+      canvasCtx.scale(dpr, dpr);
+
+      drawCanvasBackground(rect.width, rect.height);
+
+      const getPos = (e) => {
+        const r = canvasEl.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - r.left, y: clientY - r.top };
+      };
+
+      const startDraw = (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        const pos = getPos(e);
+        canvasCtx.beginPath();
+        canvasCtx.moveTo(pos.x, pos.y);
+        canvasCtx.lineWidth = 8;
+        canvasCtx.lineCap = 'round';
+        canvasCtx.lineJoin = 'round';
+        canvasCtx.strokeStyle = '#2A2421';
+      };
+
+      const moveDraw = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        canvasCtx.lineTo(pos.x, pos.y);
+        canvasCtx.stroke();
+      };
+
+      const endDraw = () => {
+        isDrawing = false;
+      };
+
+      canvasEl.onmousedown = startDraw;
+      canvasEl.onmousemove = moveDraw;
+      canvasEl.onmouseup = endDraw;
+      canvasEl.onmouseleave = endDraw;
+
+      canvasEl.ontouchstart = startDraw;
+      canvasEl.ontouchmove = moveDraw;
+      canvasEl.ontouchend = endDraw;
+    }
+
+    function drawCanvasBackground(w, h) {
+      if (!canvasCtx) return;
+      canvasCtx.clearRect(0, 0, w, h);
+
+      // Draw Tian Zi Ge (田字格) dashed grid
+      canvasCtx.save();
+      canvasCtx.strokeStyle = '#F3AE9F';
+      canvasCtx.lineWidth = 1;
+      canvasCtx.setLineDash([5, 5]);
+
+      // Horizontal & Vertical center lines
+      canvasCtx.beginPath();
+      canvasCtx.moveTo(w / 2, 0);
+      canvasCtx.lineTo(w / 2, h);
+      canvasCtx.moveTo(0, h / 2);
+      canvasCtx.lineTo(w, h / 2);
+      // Diagonals
+      canvasCtx.moveTo(0, 0);
+      canvasCtx.lineTo(w, h);
+      canvasCtx.moveTo(w, 0);
+      canvasCtx.lineTo(0, h);
+      canvasCtx.stroke();
+      canvasCtx.restore();
+
+      // Draw Watermark Hanzi
+      if (showCanvasWatermark) {
+        const char = HANZI_PRACTICE_LIST[appState.canvasCharIndex].char;
+        canvasCtx.save();
+        canvasCtx.font = `bold ${Math.round(w * 0.72)}px "Noto Sans SC", sans-serif`;
+        canvasCtx.fillStyle = 'rgba(217, 93, 72, 0.16)';
+        canvasCtx.textAlign = 'center';
+        canvasCtx.textBaseline = 'middle';
+        canvasCtx.fillText(char, w / 2, h / 2 + 6);
+        canvasCtx.restore();
+      }
+    }
+
+    function clearHanziCanvas() {
+      if (!canvasEl) return;
+      const rect = canvasEl.getBoundingClientRect();
+      drawCanvasBackground(rect.width, rect.height);
+    }
+
+    /* =========================================================================
+       10. KHỞI TẠO ỨNG DỤNG
+       ========================================================================= */
+
+    window.onload = function () {
+      loadState();
+      updateHeaderStats();
+      updateGlobalControlUI();
+      renderNavigation();
+      renderCurrentTab();
+    };
+  </script>
+</body>
+</html>
